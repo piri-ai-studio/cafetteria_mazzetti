@@ -1,0 +1,47 @@
+rules_version = '2';
+// Chi può fare cosa sul database del gestionale.
+// Staff = account creato da noi in Authentication + documento staff/{uid} creato a mano dalla console.
+// Clienti (pagina /menu dal QR): senza account, possono solo LEGGERE piatti, menu, orari ed eventi pubblicati.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function staff() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/staff/$(request.auth.uid));
+    }
+
+    // menu del giorno: lo vedono tutti, lo cambia solo lo staff
+    match /piatti/{id} {
+      allow read: if true;
+      allow write: if staff()
+        && (request.resource == null
+            || request.resource.data.qta == null
+            || request.resource.data.qta is int);
+    }
+
+    // config/menu (data e ora dell'ultimo aggiornamento) e config/loc (orari): pubblici in lettura
+    match /config/{id} {
+      allow read: if id in ['menu', 'loc'] || staff();
+      allow write: if staff();
+    }
+
+    // eventi: il pubblico vede solo quelli già condivisi (pub non vuoto)
+    match /eventi/{id} {
+      allow read: if staff() || resource.data.pub != null;
+      allow write: if staff();
+    }
+
+    // prenotazioni e recensioni: solo staff
+    match /pren/{id} {
+      allow read, write: if staff();
+    }
+    match /rev/{id} {
+      allow read, write: if staff();
+    }
+
+    // elenco dello staff: ognuno legge solo il proprio, nessuno lo modifica dall'app
+    match /staff/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+  }
+}

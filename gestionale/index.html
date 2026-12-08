@@ -370,7 +370,6 @@ dialog::backdrop{background:rgba(28,28,28,.45);backdrop-filter:blur(3px);-webkit
 .qrcard .fx{justify-content:center}
 @media (max-width:900px){.mgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.mr{grid-template-columns:auto minmax(0,1fr)}.mr .qty{grid-column:2}.mr .mst{grid-column:2;justify-content:flex-start;min-width:0}}
-@media (max-width:420px){.tabs a{font-size:18px}.tabs{gap:0}}
 /* ---------- menu per i clienti (QR ai tavoli) ---------- */
 body.cliente .top,body.cliente .tabs{display:none}
 body.cliente main{padding-bottom:30px}
@@ -389,10 +388,10 @@ body.cliente main{padding-bottom:30px}
 .cpp{font-weight:700;white-space:nowrap}
 .cp p{margin:3px 0 6px;font-size:14px;color:var(--dim);line-height:1.4}
 .cps{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.av{display:inline-flex;align-items:center;gap:6px;font:600 12.5px/1 var(--text)}
-.av i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
-.av.ultimi{color:#8a4e53}.av.ultimi i{background:var(--ros)}
-.av.esaurito{color:var(--dim)}.av.esaurito i{background:var(--faint)}
+.cav{display:inline-flex;align-items:center;gap:6px;font:600 12.5px/1 var(--text)}
+.cav i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.cav.ultimi{color:#8a4e53}.cav.ultimi i{background:var(--ros)}
+.cav.esaurito{color:var(--dim)}.cav.esaurito i{background:var(--faint)}
 .cp.esaurito b,.cp.esaurito .cpp{color:var(--faint);text-decoration:line-through}
 .cp.esaurito p{color:var(--faint)}
 .tg{font:600 10.5px/1 var(--text);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:12px;background:var(--salbg);color:#2f6b5c}
@@ -414,6 +413,7 @@ body.cliente main{padding-bottom:30px}
 <div id="toast" role="status"><span id="toastT"></span><button type="button" id="toastA" hidden></button></div>
 <input type="file" id="fotoFile" accept="image/*" hidden>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="firebase-config.js"></script>
 <script>
 {
 /* ---------- utilità (base/utilita.js) ---------- */
@@ -473,27 +473,51 @@ function demo(){
  return {eventi,loc,rev,pren:demoPren(),menu:demoMenu()};
 }
 /* menu del giorno: piatti di esempio (qta null = non si contano le porzioni) */
-function demoMenu(){const P=(cat,nome,prezzo,desc,qta,inizio,tag)=>({id:uid(),cat,nome,prezzo,desc,qta,inizio:inizio??qta,tag:tag||[],oggi:true});
- return {data:TODAY,agg:nowTs(),piatti:[
-  P("Colazione","Cornetto artigianale",1.6,"Vuoto, crema, marmellata di albicocche o integrale al miele",34,40,["veg"]),
-  P("Colazione","Avocado toast",8,"Pane a lievitazione naturale, avocado, uovo in camicia e semi",12,null,["veg"]),
-  P("Colazione","Granola e yogurt",7,"Granola della casa, yogurt greco, frutti di bosco",10,null,["veg"]),
-  P("Pranzo","Plin al sugo d'arrosto",13,"Fatti a mano come nelle Langhe",14,18),
-  P("Pranzo","Vitello tonnato",12,"Girello rosa, salsa tonnata all'antica, capperi",3,12),
-  P("Pranzo","Insalata di farro",10,"Farro, verdure di stagione, robiola di Roccaverano",9,null,["veg"]),
-  P("Pranzo","Battuta di fassona al coltello",14,"Olio del Garda, sale di Cervia, scaglie di Castelmagno",0,8,["gf"]),
-  P("Dolci","Bonet",6,"Amaretti, cacao e caramello, la ricetta della nonna",7,12),
-  P("Dolci","Torta di nocciole",5,"Nocciola Piemonte IGP, senza farina",2,10,["gf","veg"]),
-  P("Dolci","Panna cotta",5,"Con frutti di bosco o caramello",null,null,["gf","veg"]),
-  P("Aperitivo","Tagliere del Monferrato",16,"Salumi e formaggi del territorio, mostarda, grissini",10,null),
-  P("Aperitivo","Calice di Barbera d'Asti",6,"Selezione della settimana",null,null,["vegan"])]}}
+function demoMenu(){const P=(cat,nome,prezzo,desc,qta,inizio)=>({id:uid(),cat,nome,prezzo,desc,qta,inizio:inizio??qta,tag:[],oggi:true});
+ // piatti e prezzi dal menu del sito (caffetteriamazzetti.it/menu, pagine del 5 settembre 2026); le porzioni sono di esempio
+ return {fonte:"sito-2026-09",data:TODAY,agg:nowTs(),piatti:[
+  P("Tutte le ore","Crostone integrale con lardo",8,"Integral bread with lard",null),
+  P("Tutte le ore","Pane burro e acciughe",8,"Bread, butter and anchovies",null),
+  P("Tutte le ore","Filoncino caprino, pomodori secchi e olive taggiasche",8,"Black bread, cheese, dry tomatoes and taggiasca olives",null),
+  P("Tutte le ore","Pinsa alla pala condita in uscita («Ella», «Lardino», «Caprina»)",13,"Handmade focaccia topped as it comes out",9,15),
+  P("Tutte le ore","Tagliere misto di affettati e formaggi",15,"Premium selection of cold cuts and cheeses",11,15),
+  P("Tutte le ore","Mazzetti toast · prosciutto cotto e raschera",4.5,"Toast with ham and raschera cheese",null),
+  P("Tutte le ore","Pane burro e marmellata",6,"Bread, butter and fruit jam",null),
+  P("Tutte le ore","Pane e cioccolato",6,"Bread and chocolate",null),
+  P("Antipasti","Carne cruda",12,"Steak tartare",6,10),
+  P("Antipasti","Vitello tonnato",12,"Traditional tender roast-beef with a delicate tuna caper sauce",3,12),
+  P("Antipasti","Insalata russa",10,"Vegetables with tuna and a light maionnaise",8,10),
+  P("Antipasti","Antipasto misto: carne cruda, vitello tonnato, insalata russa",13,"Mixed house starter",5,8),
+  P("Antipasti","Antipasto piemontese",10,"Typical Piedmontese starter with vegetables, tuna and tomatoes",0,8),
+  P("Antipasti","Tagliere di affettati e formaggi",15,"Premium selection of cold cuts and cheeses",null),
+  P("Antipasti","Insalatona",12,"Mixed leaf salad",null),
+  P("Primi","Tajarin 40 tuorli al ragù",12,"Hand-made egg tagliatelle with a meat sauce",14,20),
+  P("Primi","Agnolotto del plin burro e salvia / ragù",12,"Traditional hand made ravioli with a sage-butter sauce",10,20),
+  P("Primi","Agnolotti di magro burro e salvia",12,"Traditional hand made ravioli stuffed with spinach and ricotta",2,12),
+  P("Primi","Gnocchi di patate al pomodoro / fonduta di gorgonzola",12,"Potatoes gnocchi with tomatoes sauce / gorgonzola fondue",9,15),
+  P("Secondi","Cotoletta di pollo o vitello alla milanese",12,"Chicken or beef steak",8,12),
+  P("Secondi","Hamburger piemontese con raschera e composta di cipolla rossa caramellata",13,"Pane integrale / pane nero al carbone",6,10),
+  P("Secondi","Polpo del Marocco scottato con composta di pomodori verdi",17,"Crunchy octopus with green tomatoes sauce",3,6),
+  P("Secondi","Gamberi rossi di Sicilia saltati sale e pepe",17,"Sicilian prawns with salt and pepper",0,6),
+  P("Secondi","Contorno del giorno",7,"Seasonal vegetables",null),
+  P("Dolci","Torta di nocciole",4,"Traditional hazelnut cake",7,10),
+  P("Dolci","Crostata di frutta",3.5,"Handmade jam tart",5,8),
+  P("Dolci","Tiramisù",5,"Tiramisu",6,10),
+  P("Dolci","Bunet",5,"Almond cookies, dark chocolate, eggs",1,8),
+  P("Dolci","Tarte tatin",6,"Tarte tatin",4,6),
+  P("Dolci","Aggiunta gelato",2,"With ice cream",null)]}}
 const KEY="caffetteriamazzetti-gestionale-demo-v1";
-let S;try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
-if(!S||!S.eventi||!S.loc)S=demo();
-if(!S.pren)S.pren=demoPren();
-if(!S.menu)S.menu=demoMenu();
+/* con firebase-config.js compilato i dati stanno su Firestore (vedi MESSA_ONLINE.md); senza, demo nel localStorage */
+const FBC=window.MAZZETTI_FIREBASE||null;
+let CLOUD=null;
+let S;
+if(FBC)S={eventi:[],loc:null,rev:[],pren:[],menu:{fonte:"",data:"",agg:nowTs(),piatti:[]}};
+else{try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
+ if(!S||!S.eventi||!S.loc)S=demo();
+ if(!S.pren)S.pren=demoPren();
+ if(!S.menu||S.menu.fonte!=="sito-2026-09")S.menu=demoMenu();}   // i piatti inventati della prima versione lasciano il posto a quelli del sito
 const UI={cal:TODAY.slice(0,7),rloc:"tutti",rf:"da",show:false,foto:{}};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){if(CLOUD){CLOUD.sync();return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const evById=id=>S.eventi.find(e=>e.id===id);
 const statoEv=e=>!e.pub?"bozza":e.mod&&e.mod>e.pub.quando?"mod":"pub";
 const ST_EV={bozza:"Bozza",mod:"Da ripubblicare",pub:"Pubblicato"};
@@ -593,7 +617,7 @@ function vCal(){
  <div class="cal">${GG.map(g=>`<div class="wd">${g}</div>`).join("")}${cells}</div>
  <h3 style="margin-top:30px">Prossimi eventi</h3>
  <div class="prossimi">${prox.map(e=>`<button class="evc" type="button" data-ev="${e.id}"><img data-evthumb="${e.id}" alt="Grafica di ${esc(e.titolo)}"><span class="ft"><b>${esc(fmtD(e.data))}</b><span class="bdg ${statoEv(e)==="pub"?"sal":statoEv(e)==="mod"?"warn":""}">${ST_EV[statoEv(e)]}</span></span></button>`).join("")||'<p class="empty">Nessun evento in programma.</p>'}</div>
- <p style="margin-top:18px"><button class="link" type="button" data-act="reset">Ripristina i dati di esempio</button></p></div>`;
+ <p style="margin-top:18px">${CLOUD?'<button class="link" type="button" data-act="esci">Esci dall\'account</button>':'<button class="link" type="button" data-act="reset">Ripristina i dati di esempio</button>'}</p></div>`;
 }
 
 /* ---------- orari ---------- */
@@ -860,7 +884,7 @@ async function condividiOrari(){
 /* ---------- menu del giorno e disponibilità dei piatti ----------
    Il gestionale scrive il menu; la pagina clienti (?menu, aperta dal QR sul tavolo) lo legge e si aggiorna da sola.
    Nella demo il collegamento passa da localStorage (stesso browser); nel vero serve un piccolo backend. */
-const CATS=["Colazione","Pranzo","Dolci","Aperitivo"];
+const CATS=["Tutte le ore","Antipasti","Primi","Secondi","Dolci"];   // come le pagine del menu sul sito
 const TAGS={veg:"Vegetariano",vegan:"Vegano",gf:"Senza glutine"};
 const SOGLIA=3;   // da qui in giù il cliente vede «Ultime porzioni»
 const M=()=>S.menu,pById=id=>M().piatti.find(p=>p.id===id);
@@ -869,8 +893,8 @@ const avTxt=p=>{const s=statoP(p);return s==="esaurito"?"Esaurito per oggi":s===
 const prezzoTxt=n=>n==null||n===""?"":(Number.isInteger(+n)?String(+n):(+n).toFixed(2).replace(".",","))+" €";
 const oraTs=ts=>{const d=new Date(ts);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const modMenu=()=>{M().agg=nowTs();save()};
-const QS=new URLSearchParams(location.search),CLIENTE=QS.has("menu"),TAV_CLI=QS.get("tavolo")||"";
-function menuURL(tav){try{const u=new URL(location.href);u.hash="";u.search="?menu"+(tav?"&tavolo="+encodeURIComponent(tav):"");return u.href}catch(e){return "?menu"}}
+const QS=new URLSearchParams(location.search),CLIENTE=QS.has("menu")||/\/menu\/?$/.test(location.pathname),TAV_CLI=QS.get("tavolo")||"";
+function menuURL(tav){if(FBC)return location.origin+"/menu"+(tav?"?tavolo="+encodeURIComponent(tav):"");try{const u=new URL(location.href);u.hash="";u.search="?menu"+(tav?"&tavolo="+encodeURIComponent(tav):"");return u.href}catch(e){return "?menu"}}
 function qrCanvas(text,px){if(typeof qrcode!=="function")return null;
  try{const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount(),m=2,cell=Math.max(2,Math.floor(px/(n+2*m))),c=document.createElement("canvas");c.width=c.height=cell*(n+2*m);
   const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#1c1c1c";for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+m)*cell,(r+m)*cell,cell,cell);return c}catch(e){return null}}
@@ -878,7 +902,7 @@ function qrCanvas(text,px){if(typeof qrcode!=="function")return null;
 /* la pagina che vede il cliente (anche come anteprima nel gestionale) */
 function vCliente(ante){
  const a=aperto(),m=M(),ps=m.piatti.filter(p=>p.oggi),cats=CATS.filter(c=>ps.some(p=>p.cat===c));
- const item=p=>{const s=statoP(p);return `<div class="cp ${s}" data-cp="${p.id}"><div class="cpn"><b>${esc(p.nome)}</b><span class="cpp">${esc(prezzoTxt(p.prezzo))}</span></div>${p.desc?`<p>${esc(p.desc)}</p>`:""}<div class="cps"><span class="av ${s}"><i></i>${esc(avTxt(p))}</span>${p.tag.map(t=>`<span class="tg">${esc(TAGS[t]||t)}</span>`).join("")}</div></div>`};
+ const item=p=>{const s=statoP(p);return `<div class="cp ${s}" data-cp="${p.id}"><div class="cpn"><b>${esc(p.nome)}</b><span class="cpp">${esc(prezzoTxt(p.prezzo))}</span></div>${p.desc?`<p>${esc(p.desc)}</p>`:""}<div class="cps"><span class="cav ${s}"><i></i>${esc(avTxt(p))}</span>${p.tag.map(t=>`<span class="tg">${esc(TAGS[t]||t)}</span>`).join("")}</div></div>`};
  const evs=S.eventi.filter(e=>e.data>=TODAY&&e.pub).sort((x,y)=>(x.data+x.ora).localeCompare(y.data+y.ora)).slice(0,3);
  const piatti=m.data!==TODAY?'<p class="empty" style="text-align:center;margin-top:18px">Il menu di oggi è in preparazione: chiedi pure al personale.</p>'
   :cats.map(c=>`<h2>${c}</h2>${ps.filter(p=>p.cat===c).sort((x,y)=>(statoP(x)==="esaurito")-(statoP(y)==="esaurito")).map(item).join("")}`).join("")||'<p class="empty" style="text-align:center">Nessun piatto in menu oggi.</p>';
@@ -897,7 +921,7 @@ function vMenu(){
   <div class="qty">${p.qta==null?'<span class="bdg">Porzioni non contate</span>':`<button class="qb" type="button" data-mq="${p.id}" data-d="-1" aria-label="Una porzione in meno di ${esc(p.nome)}">−</button><input class="qn" type="number" min="0" inputmode="numeric" data-mn="${p.id}" value="${p.qta}" aria-label="Porzioni rimaste di ${esc(p.nome)}"><button class="qb" type="button" data-mq="${p.id}" data-d="1" aria-label="Una porzione in più di ${esc(p.nome)}">+</button>${p.inizio?`<span class="qtot">/ ${p.inizio}</span>`:""}`}</div>
   <div class="mst"><span class="bdg ${s==="esaurito"?"ros":s==="ultimi"?"warn":"sal"}">${s==="esaurito"?"Esaurito":s==="ultimi"?"In esaurimento":"Disponibile"}</span>${p.qta>0?`<button class="link" type="button" data-mzero="${p.id}">esaurito</button>`:""}</div></div>`};
  return `<div class="page"><span class="bgword" aria-hidden="true">Menu</span><div class="head"><h1>Menu</h1><span class="sp"></span><span class="live"><i></i>Sul QR dei tavoli · aggiornato alle ${oraTs(m.agg)}</span></div>
- ${m.data!==TODAY?`<div class="alert" style="align-items:center;flex-wrap:wrap"><span style="flex:1">Il menu è fermo a ${esc(dataLunga(m.data))}: ai tavoli si legge «menu in preparazione».</span><button class="btn sm" type="button" data-act="mgiorno">Prepara il menu di oggi</button></div>`:""}
+ ${m.data!==TODAY?`<div class="alert" style="align-items:center;flex-wrap:wrap"><span style="flex:1">${m.data?`Il menu è fermo a ${esc(dataLunga(m.data))}`:"Il menu di oggi non è ancora pronto"}: ai tavoli si legge «menu in preparazione».</span><button class="btn sm" type="button" data-act="mgiorno">Prepara il menu di oggi</button></div>`:""}
  <div class="mgrid"><div>
   <div class="mstat"><span class="bdg">${on.length} piatti nel menu di oggi</span>${n("ultimi")?`<span class="bdg warn">${n("ultimi")} in esaurimento</span>`:""}${n("esaurito")?`<span class="bdg ros">${n("esaurito")} ${n("esaurito")===1?"esaurito":"esauriti"}</span>`:""}</div>
   ${CATS.map(c=>`<section class="card mcat"><div class="mch"><h3>${c}</h3><button class="btn ghost sm" type="button" data-mnew="${c}">+ Piatto</button></div>${ps.filter(p=>p.cat===c).map(row).join("")||'<p class="empty">Nessun piatto.</p>'}</section>`).join("")}
@@ -927,9 +951,115 @@ async function cartoncinoQR(tav){await fontPronti();const W=1080,H=1350,c=docume
  if(tav){x.fillStyle=T.ink;x.font=hand(110);x.fillText("Tavolo "+tav,W/2,1195)}
  x.font=jos(26,600);x.fillStyle=T.soft;spaziato(x,"CORSO VITTORIO ALFIERI 357 · ASTI",W/2,H-60,2);return c}
 
+/* ---------- backend: Firebase (Auth + Firestore), solo con firebase-config.js ----------
+   Firestore: eventi/{id}, pren/{id}, rev/{id}, piatti/{id}, config/menu, config/loc, staff/{uid}
+   Ogni dispositivo tiene una copia locale (funziona anche senza rete) e riceve le modifiche degli altri in tempo reale.
+   Le porzioni si scrivono come incremento (−1, +1): due camerieri che scalano lo stesso piatto non si sovrascrivono. */
+const FBU="https://www.gstatic.com/firebasejs/10.12.2/";
+const stabile=v=>v===null||typeof v!=="object"?JSON.stringify(v):Array.isArray(v)?"["+v.map(stabile).join(",")+"]":"{"+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+stabile(v[k])).join(",")+"}";
+const pulito=o=>JSON.parse(JSON.stringify(o));
+const LISTE={eventi:()=>S.eventi,pren:()=>S.pren,rev:()=>S.rev,piatti:()=>S.menu.piatti};
+function schermo(t,sotto,html){$("#nav").innerHTML="";$("#view").innerHTML=`<div class="page" style="max-width:460px"><h1>${esc(t)}</h1>${sotto?`<p style="color:var(--dim)">${esc(sotto)}</p>`:""}${html||""}</div>`}
+function docsDaS(){const d={};
+ S.eventi.forEach(e=>d["eventi/"+e.id]=e);S.pren.forEach(p=>d["pren/"+p.id]=p);S.rev.forEach(r=>d["rev/"+r.id]=r);
+ S.menu.piatti.forEach((p,i)=>d["piatti/"+p.id]={...p,ord:i});
+ d["config/menu"]={fonte:S.menu.fonte||"",data:S.menu.data||"",agg:S.menu.agg||nowTs()};
+ if(S.loc)d["config/loc"]=encLoc(S.loc);return d}
+const encSett=a=>a.map(f=>f.join(",")),decSett=a=>a.map(x=>x?x.split(","):[]);
+const encLoc=l=>({...l,sett:encSett(l.sett),base:l.base?{...l.base,sett:encSett(l.base.sett)}:null});
+const decLoc=v=>({...v,sett:decSett(v.sett||[]),spec:v.spec||[],base:v.base?{...v.base,sett:decSett(v.base.sett||[])}:null});
+/* aggiorna l'oggetto che c'è già (le finestre aperte tengono il riferimento), aggiunge o toglie */
+function unisci(arr,id,v){const i=arr.findIndex(x=>String(x.id)===id);if(v==null){if(i>=0)arr.splice(i,1);return}if(i<0){arr.push(v);return}const o=arr[i];Object.keys(o).forEach(k=>{if(!(k in v))delete o[k]});Object.assign(o,v)}
+const ERR={"auth/invalid-credential":"Email o password non corrette","auth/wrong-password":"Email o password non corrette","auth/user-not-found":"Email o password non corrette","auth/invalid-email":"Email non valida","auth/too-many-requests":"Troppi tentativi: riprova tra qualche minuto","auth/network-request-failed":"Nessuna connessione","permission-denied":"Questo account non ha i permessi","unavailable":"Nessuna connessione"};
+const motivo=e=>ERR[e?.code]||e?.message||"errore";
+async function avviaCloud(){
+ schermo("Un attimo…");
+ const [A,Au,F]=await Promise.all(["firebase-app.js","firebase-auth.js","firebase-firestore.js"].map(f=>import(FBU+f)));
+ const app=A.initializeApp(FBC);let db;
+ /* staff: copia sul dispositivo (lavora anche senza rete), condivisa tra le schede del gestionale.
+    clienti: copia solo in memoria, separata, altrimenti una scheda /menu senza account farebbe da «principale» e il gestionale perderebbe i permessi */
+ if(CLIENTE)db=F.initializeFirestore(app,{localCache:F.memoryLocalCache()});
+ else try{db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){db=F.initializeFirestore(app,{localCache:F.memoryLocalCache()})}
+ const EMU=window.MAZZETTI_EMULATORI;if(EMU)F.connectFirestoreEmulator(db,"127.0.0.1",EMU.firestore||8080);   // solo per le prove in locale
+ const remoto={},stop=[];let attesa=null;
+ const C=CLOUD={pronto:false,sync:()=>{clearTimeout(C.t);C.t=setTimeout(scrivi,250)}};
+ /* ridisegna quando arriva qualcosa da un altro dispositivo, ma non mentre si sta scrivendo o una finestra è aperta */
+ const occupato=()=>$("#dlg").open||$(".mockov")||$(".sendov")||(document.activeElement&&document.activeElement.matches("#view input,#view textarea,#view select"));
+ const ridisegna=()=>{if(!C.pronto)return;clearTimeout(attesa);if(occupato()){attesa=setTimeout(ridisegna,1200);return}render()};
+ /* arriva una modifica da un altro dispositivo. Se qui c'è una modifica allo stesso documento non ancora partita:
+    - porzioni: si sommano (valore del server + quelle tolte o aggiunte qui), così nessun «−1» va perso
+    - il resto: vince la modifica fatta qui, che parte subito dopo */
+ function applica(coll,snap){let cambiato=false;const locali=docsDaS();
+  snap.docChanges().forEach(ch=>{const id=ch.doc.id,path=coll+"/"+id,arr=LISTE[coll]();
+   if(ch.type==="removed"){if(!(path in remoto))return;delete remoto[path];unisci(arr,id,null);cambiato=true;return}
+   const v=ch.doc.data(),st=stabile(v);if(st===remoto[path])return;
+   const lv=locali[path],prima=remoto[path],pendente=lv&&prima&&stabile(pulito(lv))!==prima;
+   remoto[path]=st;
+   if(pendente){const p0=JSON.parse(prima),loc=pulito(lv);
+    if(coll==="piatti"&&typeof loc.qta==="number"&&typeof p0.qta==="number"&&typeof v.qta==="number")loc.qta=v.qta+(loc.qta-p0.qta);
+    unisci(arr,id,loc);C.sync();cambiato=true;return}
+   unisci(arr,id,v);cambiato=true});
+  if(coll==="piatti")S.menu.piatti.sort((a,b)=>(a.ord??0)-(b.ord??0));
+  return cambiato}
+ function applicaDoc(snap){const path="config/"+snap.id;if(!snap.exists())return false;const v=snap.data(),st=stabile(v);if(st===remoto[path])return false;remoto[path]=st;
+  if(snap.id==="menu")Object.assign(S.menu,{fonte:v.fonte,data:v.data,agg:v.agg});else if(S.loc){const n=decLoc(v);Object.keys(S.loc).forEach(k=>{if(!(k in n))delete S.loc[k]});Object.assign(S.loc,n)}else S.loc=decLoc(v);return true}
+ async function scrivi(){const d=docsDaS(),b=F.writeBatch(db);let n=0;
+  for(const[path,v0]of Object.entries(d)){const v=pulito(v0),st=stabile(v);if(st===remoto[path])continue;
+   const[c,id]=path.split("/"),ref=F.doc(db,c,id),prima=remoto[path]?JSON.parse(remoto[path]):null;
+   if(c==="piatti"&&prima&&typeof prima.qta==="number"&&typeof v.qta==="number"&&stabile({...prima,qta:0})===stabile({...v,qta:0}))b.update(ref,{qta:F.increment(v.qta-prima.qta)});
+   else b.set(ref,v);remoto[path]=st;n++}
+  for(const path of Object.keys(remoto)){const[c,id]=path.split("/");if(c in LISTE&&!(path in d)){b.delete(F.doc(db,c,id));delete remoto[path];n++}}
+  if(n)b.commit().catch(e=>toast("Modifica non salvata: "+motivo(e)))}
+ /* prima volta: database vuoto → orari veri e menu del sito, senza porzioni (le decide lo staff) e senza dati di esempio */
+ function primoAvvio(){const base=demo();S.loc={...base.loc,pub:null,mod:null};S.menu=demoMenu();S.menu.data="";S.menu.piatti.forEach(p=>{p.qta=null;p.inizio=null});
+  S.eventi=base.eventi.filter(e=>e.fonte==="instagram");S.pren=[];S.rev=[];scrivi()}
+ function ascolta(cosa,staff){const arrivati=new Set(),dalServer=new Set();
+  const fatto=(k,snap)=>{arrivati.add(k);if(!snap.metadata.fromCache)dalServer.add(k);
+   if(C.pronto){ridisegna();return}
+   if(arrivati.size<cosa.length)return;
+   if(!remoto["config/menu"]){if(!dalServer.has("menu"))return;
+    if(!staff){schermo("Menu in preparazione","Il menu di oggi arriva tra poco: chiedi pure al personale.");return}
+    primoAvvio()}
+   if(!S.loc)return;C.pronto=true;render()};
+  const err=e=>{console.error(e);if(!C.pronto)schermo("Non riesco a leggere i dati",motivo(e))};
+  cosa.forEach(k=>{
+   if(k==="menu"||k==="loc"){stop.push(F.onSnapshot(F.doc(db,"config",k),{includeMetadataChanges:true},s=>{applicaDoc(s);fatto(k,s)},err));return}
+   const q=staff||k!=="eventi"?F.collection(db,k):F.query(F.collection(db,"eventi"),F.where("pub","!=",null));
+   stop.push(F.onSnapshot(q,{includeMetadataChanges:true},s=>{applica(k,s);fatto(k,s)},err))})}
+ /* stato della rete: se cade si continua a lavorare, le modifiche partono al ritorno */
+ addEventListener("offline",()=>toast("Senza connessione: puoi continuare, le modifiche partono appena torna la rete"));
+ addEventListener("online",()=>toast("Connessione tornata"));
+ if(CLIENTE){ascolta(["menu","loc","piatti","eventi"],false);return}
+ $(".concept").textContent="Gestionale · accesso staff";
+ const auth=Au.getAuth(app);auth.languageCode="it";if(EMU)Au.connectAuthEmulator(auth,"http://127.0.0.1:"+(EMU.auth||9099),{disableWarnings:true});
+ C.esci=async()=>{stop.forEach(f=>f());try{await Au.signOut(auth);await F.terminate(db);await F.clearIndexedDbPersistence(db)}catch(e){}location.reload()};
+ function login(msg){C.pronto=false;
+  schermo("Accesso","Gestionale della Caffetteria Mazzetti: entra con l'account che ti abbiamo dato.",`<form class="card form" id="login" style="margin-top:20px">
+   <label>Email<input class="in" type="email" id="lEmail" autocomplete="username" required></label>
+   <label>Password<input class="in" type="password" id="lPass" autocomplete="current-password" required></label>
+   <div class="risp ko" id="lErr" role="alert">${esc(msg||"")}</div>
+   <button class="btn" type="submit">Entra</button><button class="link" type="button" id="lReset">Password dimenticata?</button></form>`);
+  $("#login").addEventListener("submit",async e=>{e.preventDefault();const b=e.target.querySelector("[type=submit]");b.disabled=true;$("#lErr").textContent="";
+   try{await Au.signInWithEmailAndPassword(auth,$("#lEmail").value.trim(),$("#lPass").value)}catch(x){$("#lErr").textContent=motivo(x);b.disabled=false}});
+  $("#lReset").addEventListener("click",async()=>{const m=$("#lEmail").value.trim();if(!m){$("#lErr").textContent="Scrivi prima la tua email";return}
+   try{await Au.sendPasswordResetEmail(auth,m);$("#lErr").className="risp ok";$("#lErr").textContent="Ti abbiamo mandato un'email per scegliere una nuova password"}catch(x){$("#lErr").textContent=motivo(x)}});
+  setTimeout(()=>$("#lEmail")?.focus(),50)}
+ Au.onAuthStateChanged(auth,async u=>{
+  if(!u){login();return}
+  schermo("Un attimo…");
+  /* appena si apre la pagina l'accesso torna subito, ma Firestore riceve l'utente un attimo dopo: se la prima lettura è respinta si riprova */
+  let st=null,errore=null;
+  for(let i=0;i<4&&!st;i++){try{st=await F.getDoc(F.doc(db,"staff",u.uid))}catch(e){errore=e;if(e.code!=="permission-denied")break;await new Promise(r=>setTimeout(r,400*(i+1)))}}
+  if(!st){console.error("lettura staff",errore);schermo("Non riesco a collegarmi",motivo(errore)+". Controlla la connessione e ricarica la pagina.");return}
+  if(!st.exists()){await Au.signOut(auth);login("Questo account non è abilitato al gestionale: scrivi a Piri AI Studio");return}
+  $(".concept").textContent=`${st.data().nome||u.email} · dati in tempo reale`;
+  ascolta(["menu","loc","eventi","pren","rev","piatti"],true)});
+}
+
 /* ---------- render ---------- */
 let thT=null;
 function render(){
+ if(FBC&&!CLOUD?.pronto)return;
  if(CLIENTE){const prima=UI.cliSnap;$("#view").innerHTML=vCliente(false);const snap={};
   M().piatti.forEach(p=>{snap[p.id]=avTxt(p)+p.oggi;if(prima&&prima[p.id]!==snap[p.id])document.querySelector(`[data-cp="${p.id}"]`)?.classList.add("flash")});UI.cliSnap=snap;return}
  const v=view();$("#view").innerHTML={calendario:vCal,menu:vMenu,tavoli:vTavoli,orari:vOrari,recensioni:vRec}[v]();
@@ -977,7 +1107,8 @@ document.addEventListener("click",e=>{
  if(d.addf&&tgt){tgt.push("18:00-00:00");modOr();return}
  if(d.dels){const i=+d.s,s=Lc.spec.splice(i,1)[0];modOr();toast("Giorno tolto","Annulla",()=>{Lc.spec.splice(i,0,s);modOr()});return}
  switch(d.act){
-  case"reset":{const keep=S;S=demo();save();render();toast("Dati di esempio ripristinati","Annulla",()=>{S=keep;save();render()});return}
+  case"esci":if(CLOUD)CLOUD.esci();return;
+  case"reset":{if(CLOUD)return;const keep=S;S=demo();save();render();toast("Dati di esempio ripristinati","Annulla",()=>{S=keep;save();render()});return}
   case"back":UI.show=false;render();return;
   case"foto":$("#fotoFile").click();return;
   case"epost":case"estory":{const k=d.act==="epost"?"post":"storia",ev=evById(UI.ev);if(UI.evc&&ev)scarica(UI.evc[k],`Caffetteria Mazzetti ${ev.titolo.slice(0,40)} ${k}.png`.replace(/[^\p{L}\d .\-_]/gu,""));return}
@@ -1034,9 +1165,10 @@ document.addEventListener("drop",e=>{const c=e.target.closest&&e.target.closest(
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$(".mockov")){e.stopPropagation();chiudiMock()}},true);
 /* pagina clienti: si aggiorna appena il gestionale salva (e ogni minuto, per «aperto ora») */
 if(CLIENTE){document.body.classList.add("cliente");document.title="Menu di oggi · Caffetteria Mazzetti";
- addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);if(n&&n.menu){S=n;render()}}catch(x){}});
- setInterval(render,60000)}
-render();
+ if(!FBC)addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);if(n&&n.menu){S=n;render()}}catch(x){}});
+ setInterval(()=>{if(S.loc)render()},60000)}
+if(FBC)avviaCloud().catch(e=>{console.error(e);schermo("Non riesco a collegarmi","Controlla la connessione e ricarica la pagina.")});
+else render();
 }
 </script>
 </body>

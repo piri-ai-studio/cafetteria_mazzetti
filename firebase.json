@@ -1,0 +1,19 @@
+{
+  "hosting": {
+    "public": "gestionale",
+    "ignore": ["**/.*"],
+    "cleanUrls": true,
+    "rewrites": [
+      { "source": "/menu", "destination": "/index.html" }
+    ],
+    "headers": [
+      {
+        "source": "**/*.@(html|js)",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
+    ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}
