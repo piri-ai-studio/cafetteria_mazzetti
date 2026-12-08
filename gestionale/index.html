@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#fbfaf7">
 <meta name="robots" content="noindex, nofollow">
 <title>Caffetteria Mazzetti - Gestionale (prima versione)</title>
+<meta name="claude:search" content="Gestionale di una caffetteria: calendario eventi, menu del giorno con porzioni, birre e vini con bottiglie rimaste, tavoli e prenotazioni, orari e recensioni. Il menu per i clienti, aperto dal QR del tavolo, mostra le bevande abbinate a ogni piatto e permette di ordinare; gli ordini arrivano a una schermata per cucina e bar. Interfaccia chiara con titoli scritti a mano e illustrazioni da lavagna.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -983,8 +984,9 @@ const avTxt=p=>{const s=statoP(p),b=isBev(p);return s==="esaurito"?"Esaurito per
 const prezzoTxt=n=>n==null||n===""?"":(Number.isInteger(+n)?String(+n):(+n).toFixed(2).replace(".",","))+" €";
 const oraTs=ts=>{const d=new Date(ts);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const modMenu=()=>{M().agg=nowTs();save()};
-const QS=new URLSearchParams(location.search),CLIENTE=QS.has("menu")||/\/menu\/?$/.test(location.pathname),TAV_CLI=QS.get("tavolo")||"";
-function menuURL(tav){if(FBC)return location.origin+"/menu"+(tav?"?tavolo="+encodeURIComponent(tav):"");try{const u=new URL(location.href);u.hash="";u.search="?menu"+(tav?"&tavolo="+encodeURIComponent(tav):"");return u.href}catch(e){return "?menu"}}
+/* pagina clienti: /menu?tavolo=5 (online), ?menu&tavolo=5 (demo) oppure #menu-clienti-5 (anche dove l'indirizzo non può avere «?», come nell'artefatto) */
+const QS=new URLSearchParams(location.search),HM=/^#menu-clienti(?:-(\d+))?$/.exec(location.hash),CLIENTE=QS.has("menu")||/\/menu\/?$/.test(location.pathname)||!!HM,TAV_CLI=QS.get("tavolo")||HM?.[1]||"";
+function menuURL(tav){if(FBC)return location.origin+"/menu"+(tav?"?tavolo="+encodeURIComponent(tav):"");try{const u=new URL(location.href);u.search="";u.hash="menu-clienti"+(tav?"-"+tav:"");return u.href}catch(e){return "#menu-clienti"}}
 function qrCanvas(text,px){if(typeof qrcode!=="function")return null;
  try{const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount(),m=2,cell=Math.max(2,Math.floor(px/(n+2*m))),c=document.createElement("canvas");c.width=c.height=cell*(n+2*m);
   const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#1c1c1c";for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+m)*cell,(r+m)*cell,cell,cell);return c}catch(e){return null}}
