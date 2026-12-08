@@ -337,6 +337,73 @@ dialog::backdrop{background:rgba(28,28,28,.45);backdrop-filter:blur(3px);-webkit
 .sendov{--po-bg:#262422;--po-ink:#f7f4ee;--po-acc:#7eb6a8;--po-ok:#e3b4b7}
 .disc .mono{font:700 44px/1 var(--hand);color:#f7f4ee;display:flex;align-items:center}
 .disc .mono .dots{font-size:30px}
+/* ---------- menu del giorno (gestionale) ---------- */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:18px;margin-top:22px;align-items:start}
+.mstat{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.mcat{margin-bottom:14px}
+.mch{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:2px}
+.mch h3{border:0;padding:0;margin:0}
+.mr{display:grid;grid-template-columns:auto minmax(0,1fr) 12.5em 10.5em;gap:10px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.mr:first-of-type{border-top:0}
+.mr .sw input{width:22px;height:22px}
+.mrn{display:grid;gap:3px;text-align:left;background:none;border:0;padding:4px 0;cursor:pointer;color:var(--ink)}
+.mrn b{font:700 26px/1 var(--hand);letter-spacing:.02em}
+.mrn span{font-size:13px;color:var(--dim)}
+.mr.off .mrn b,.mr.off .qty{opacity:.4}
+.mr.esaurito .mrn b{text-decoration:line-through;text-decoration-color:var(--ros)}
+.qty{display:flex;align-items:center;gap:4px}
+.qb{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;font:600 20px/1 var(--text);cursor:pointer;display:grid;place-items:center;padding:0}
+.qb:hover{background:var(--salbg)}
+.qn{width:3.4em;text-align:center;border:1px solid var(--line);border-radius:10px;min-height:40px;font:700 20px/1 var(--text);background:#fff;-moz-appearance:textfield}
+.qn::-webkit-inner-spin-button,.qn::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.qtot{font-size:12px;color:var(--dim);min-width:2.6em}
+.mst{display:flex;gap:8px;align-items:center;justify-content:flex-end;min-width:9.5em}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ok);font-weight:600}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(62,138,111,.5);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(62,138,111,0)}100%{box-shadow:0 0 0 0 rgba(62,138,111,0)}}
+.phone{width:100%;max-width:390px;justify-self:center;border:10px solid var(--ink);border-radius:34px;overflow:hidden;background:var(--bg);box-shadow:0 18px 40px rgba(28,28,28,.18)}
+.phone .phs{max-height:560px;overflow-y:auto}
+.qrcard{display:grid;gap:10px;justify-items:center;text-align:center}
+.qrcard canvas,.qrcard img{width:180px;height:180px;image-rendering:pixelated}
+.qrcard .url{font-size:12px;color:var(--dim);word-break:break-all}
+.qrcard .fx{justify-content:center}
+@media (max-width:900px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.mr{grid-template-columns:auto minmax(0,1fr)}.mr .qty{grid-column:2}.mr .mst{grid-column:2;justify-content:flex-start;min-width:0}}
+@media (max-width:420px){.tabs a{font-size:18px}.tabs{gap:0}}
+/* ---------- menu per i clienti (QR ai tavoli) ---------- */
+body.cliente .top,body.cliente .tabs{display:none}
+body.cliente main{padding-bottom:30px}
+.cli{max-width:560px;margin:0 auto;padding:22px 18px 30px}
+.cli .ch{display:grid;justify-items:center;text-align:center;gap:6px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.cli .ch .logo{font-size:22px}
+.cli .ch h1{font-size:56px;margin-top:6px}
+.cli .ch .sub{font-size:14px;color:var(--dim)}
+.cli .ch .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.cli h2{font-size:34px;margin:24px 0 4px;display:flex;align-items:center;gap:8px}
+.cli h2::after{content:"";flex:1;height:1px;background:var(--line)}
+.cp{padding:12px 0;border-bottom:1px dashed var(--line)}
+.cp:last-of-type{border-bottom:0}
+.cpn{display:flex;gap:10px;align-items:baseline}
+.cpn b{font-weight:700;font-size:16.5px;flex:1}
+.cpp{font-weight:700;white-space:nowrap}
+.cp p{margin:3px 0 6px;font-size:14px;color:var(--dim);line-height:1.4}
+.cps{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.av{display:inline-flex;align-items:center;gap:6px;font:600 12.5px/1 var(--text)}
+.av i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.av.ultimi{color:#8a4e53}.av.ultimi i{background:var(--ros)}
+.av.esaurito{color:var(--dim)}.av.esaurito i{background:var(--faint)}
+.cp.esaurito b,.cp.esaurito .cpp{color:var(--faint);text-decoration:line-through}
+.cp.esaurito p{color:var(--faint)}
+.tg{font:600 10.5px/1 var(--text);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:12px;background:var(--salbg);color:#2f6b5c}
+.cp.flash{animation:flash 1.6s var(--ease)}
+@keyframes flash{0%{background:var(--warnbg)}100%{background:transparent}}
+.cev{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.cev .dd{width:52px;text-align:center;border:1.5px solid var(--ink);border-radius:10px;padding:4px 0}
+.cev .dd b{display:block;font:700 28px/1 var(--hand)}.cev .dd span{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim)}
+.cev .t{font-weight:700}.cev .s{font-size:13px;color:var(--dim)}
+.cft{text-align:center;font-size:12.5px;color:var(--dim);margin-top:26px;display:grid;gap:6px;justify-items:center}
+@media (prefers-reduced-motion:reduce){.live i,.cp.flash{animation:none}}
 </style>
 </head>
 <body>
@@ -346,6 +413,7 @@ dialog::backdrop{background:rgba(28,28,28,.45);backdrop-filter:blur(3px);-webkit
 <dialog id="dlg"><form method="dialog" id="dlgForm"><div class="dh"><h2 id="dlgT"></h2><button class="x" value="x" aria-label="Chiudi">×</button></div><div class="db" id="dlgB"></div><div class="df" id="dlgF"></div></form></dialog>
 <div id="toast" role="status"><span id="toastT"></span><button type="button" id="toastA" hidden></button></div>
 <input type="file" id="fotoFile" accept="image/*" hidden>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script>
 {
 /* ---------- utilità (base/utilita.js) ---------- */
@@ -402,12 +470,28 @@ function demo(){
   Rv(5,"g","Chiara B.",5,-12,"Le cene letterarie con Ubik sono una delle cose più belle di Asti.","Grazie Chiara! Ti aspettiamo alla prossima."+F),
   Rv(6,"t","Luca M.",4,-6,"Atmosfera stupenda e cocktail perfetti. Prezzi un po' alti."),
   Rv(7,"t","Sophie D.",5,-15,"A charming literary café, the swing night was so much fun!","Thank you Sophie, come back soon!\nRiccardo, Valeria and the Caffetteria Mazzetti team","en")];
- return {eventi,loc,rev,pren:demoPren()};
+ return {eventi,loc,rev,pren:demoPren(),menu:demoMenu()};
 }
+/* menu del giorno: piatti di esempio (qta null = non si contano le porzioni) */
+function demoMenu(){const P=(cat,nome,prezzo,desc,qta,inizio,tag)=>({id:uid(),cat,nome,prezzo,desc,qta,inizio:inizio??qta,tag:tag||[],oggi:true});
+ return {data:TODAY,agg:nowTs(),piatti:[
+  P("Colazione","Cornetto artigianale",1.6,"Vuoto, crema, marmellata di albicocche o integrale al miele",34,40,["veg"]),
+  P("Colazione","Avocado toast",8,"Pane a lievitazione naturale, avocado, uovo in camicia e semi",12,null,["veg"]),
+  P("Colazione","Granola e yogurt",7,"Granola della casa, yogurt greco, frutti di bosco",10,null,["veg"]),
+  P("Pranzo","Plin al sugo d'arrosto",13,"Fatti a mano come nelle Langhe",14,18),
+  P("Pranzo","Vitello tonnato",12,"Girello rosa, salsa tonnata all'antica, capperi",3,12),
+  P("Pranzo","Insalata di farro",10,"Farro, verdure di stagione, robiola di Roccaverano",9,null,["veg"]),
+  P("Pranzo","Battuta di fassona al coltello",14,"Olio del Garda, sale di Cervia, scaglie di Castelmagno",0,8,["gf"]),
+  P("Dolci","Bonet",6,"Amaretti, cacao e caramello, la ricetta della nonna",7,12),
+  P("Dolci","Torta di nocciole",5,"Nocciola Piemonte IGP, senza farina",2,10,["gf","veg"]),
+  P("Dolci","Panna cotta",5,"Con frutti di bosco o caramello",null,null,["gf","veg"]),
+  P("Aperitivo","Tagliere del Monferrato",16,"Salumi e formaggi del territorio, mostarda, grissini",10,null),
+  P("Aperitivo","Calice di Barbera d'Asti",6,"Selezione della settimana",null,null,["vegan"])]}}
 const KEY="caffetteriamazzetti-gestionale-demo-v1";
 let S;try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
 if(!S||!S.eventi||!S.loc)S=demo();
 if(!S.pren)S.pren=demoPren();
+if(!S.menu)S.menu=demoMenu();
 const UI={cal:TODAY.slice(0,7),rloc:"tutti",rf:"da",show:false,foto:{}};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const evById=id=>S.eventi.find(e=>e.id===id);
@@ -431,10 +515,10 @@ function oraValida(){const err=[];const chk=(f,n)=>f.forEach(x=>{const[a,b]=x.sp
 const daPubblicare=()=>L().mod&&(!L().pub||L().mod>L().pub.quando);
 
 /* ---------- icone ---------- */
-const IC={calendario:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',orari:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',tavoli:'<circle cx="12" cy="12" r="4.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21"/>',recensioni:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'};
-const VIEWS=[["calendario","Calendario"],["tavoli","Tavoli"],["orari","Orari"],["recensioni","Recensioni"]];
+const IC={calendario:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',orari:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',tavoli:'<circle cx="12" cy="12" r="4.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21"/>',recensioni:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',menu:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 4-3.5 8.5H17"/>'};
+const VIEWS=[["calendario","Calendario"],["menu","Menu"],["tavoli","Tavoli"],["orari","Orari"],["recensioni","Recensioni"]];
 const view=()=>{const v=location.hash.slice(1);return VIEWS.some(x=>x[0]===v)?v:"calendario"};
-function nav(){const cnt={tavoli:S.pren.filter(p=>p.stato==="richiesta").length,calendario:S.eventi.filter(e=>e.data>=TODAY&&statoEv(e)!=="pub").length,orari:daPubblicare()?1:0,recensioni:S.rev.filter(r=>!r.risposta).length};
+function nav(){const cnt={tavoli:S.pren.filter(p=>p.stato==="richiesta").length,calendario:S.eventi.filter(e=>e.data>=TODAY&&statoEv(e)!=="pub").length,orari:daPubblicare()?1:0,recensioni:S.rev.filter(r=>!r.risposta).length,menu:S.menu.data!==TODAY?1:S.menu.piatti.filter(p=>p.oggi&&statoP(p)!=="disp").length};
  $("#nav").innerHTML=VIEWS.map(([k,l])=>`<a href="#${k}" ${k===view()?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span>${l}</span>${cnt[k]?`<span class="n">${cnt[k]}</span>`:""}</a>`).join("")}
 
 /* ---------- tavoli e prenotazioni ---------- */
@@ -773,10 +857,82 @@ async function condividiOrari(){
  render();
 }
 
+/* ---------- menu del giorno e disponibilità dei piatti ----------
+   Il gestionale scrive il menu; la pagina clienti (?menu, aperta dal QR sul tavolo) lo legge e si aggiorna da sola.
+   Nella demo il collegamento passa da localStorage (stesso browser); nel vero serve un piccolo backend. */
+const CATS=["Colazione","Pranzo","Dolci","Aperitivo"];
+const TAGS={veg:"Vegetariano",vegan:"Vegano",gf:"Senza glutine"};
+const SOGLIA=3;   // da qui in giù il cliente vede «Ultime porzioni»
+const M=()=>S.menu,pById=id=>M().piatti.find(p=>p.id===id);
+const statoP=p=>p.qta==null?"disp":p.qta<=0?"esaurito":p.qta<=SOGLIA?"ultimi":"disp";
+const avTxt=p=>{const s=statoP(p);return s==="esaurito"?"Esaurito per oggi":s==="ultimi"?(p.qta===1?"Ultima porzione":`Ultime ${p.qta} porzioni`):"Disponibile"};
+const prezzoTxt=n=>n==null||n===""?"":(Number.isInteger(+n)?String(+n):(+n).toFixed(2).replace(".",","))+" €";
+const oraTs=ts=>{const d=new Date(ts);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const modMenu=()=>{M().agg=nowTs();save()};
+const QS=new URLSearchParams(location.search),CLIENTE=QS.has("menu"),TAV_CLI=QS.get("tavolo")||"";
+function menuURL(tav){try{const u=new URL(location.href);u.hash="";u.search="?menu"+(tav?"&tavolo="+encodeURIComponent(tav):"");return u.href}catch(e){return "?menu"}}
+function qrCanvas(text,px){if(typeof qrcode!=="function")return null;
+ try{const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount(),m=2,cell=Math.max(2,Math.floor(px/(n+2*m))),c=document.createElement("canvas");c.width=c.height=cell*(n+2*m);
+  const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#1c1c1c";for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+m)*cell,(r+m)*cell,cell,cell);return c}catch(e){return null}}
+
+/* la pagina che vede il cliente (anche come anteprima nel gestionale) */
+function vCliente(ante){
+ const a=aperto(),m=M(),ps=m.piatti.filter(p=>p.oggi),cats=CATS.filter(c=>ps.some(p=>p.cat===c));
+ const item=p=>{const s=statoP(p);return `<div class="cp ${s}" data-cp="${p.id}"><div class="cpn"><b>${esc(p.nome)}</b><span class="cpp">${esc(prezzoTxt(p.prezzo))}</span></div>${p.desc?`<p>${esc(p.desc)}</p>`:""}<div class="cps"><span class="av ${s}"><i></i>${esc(avTxt(p))}</span>${p.tag.map(t=>`<span class="tg">${esc(TAGS[t]||t)}</span>`).join("")}</div></div>`};
+ const evs=S.eventi.filter(e=>e.data>=TODAY&&e.pub).sort((x,y)=>(x.data+x.ora).localeCompare(y.data+y.ora)).slice(0,3);
+ const piatti=m.data!==TODAY?'<p class="empty" style="text-align:center;margin-top:18px">Il menu di oggi è in preparazione: chiedi pure al personale.</p>'
+  :cats.map(c=>`<h2>${c}</h2>${ps.filter(p=>p.cat===c).sort((x,y)=>(statoP(x)==="esaurito")-(statoP(y)==="esaurito")).map(item).join("")}`).join("")||'<p class="empty" style="text-align:center">Nessun piatto in menu oggi.</p>';
+ return `<div class="cli"><header class="ch"><div class="logo">CAFFETTERIA${dotsH}MAZZETTI</div><h1>Menu di oggi</h1><div class="sub">${esc(dataLunga(TODAY))}</div>
+  <div class="row">${TAV_CLI&&!ante?`<span class="bdg">Tavolo ${esc(TAV_CLI)}</span>`:""}<span class="bdg ${a.ok?"sal":"ros"}">${esc(a.t)}</span></div></header>
+  ${piatti}
+  ${evs.length?`<h2>Prossime serate</h2>${evs.map(e=>`<div class="cev"><div class="dd"><b>${+e.data.slice(8)}</b><span>${MB[+e.data.slice(5,7)-1]}</span></div><div><div class="t">${esc(e.titolo)}</div><div class="s">${esc(GIORNI[wdOf(e.data)].toLowerCase())} · ore ${esc(e.ora)}${e.prezzo?" · "+esc(e.prezzo):""}</div></div></div>`).join("")}`:""}
+  <footer class="cft"><span class="live"><i></i>Disponibilità in tempo reale</span><span>Aggiornato alle ${oraTs(m.agg)} · per gli allergeni chiedi al personale</span><span>${esc(LOCALE.ind)} · ${esc(LOCALE.tel)}</span></footer></div>`}
+
+/* la sezione Menu del gestionale */
+function vMenu(){
+ const m=M(),ps=m.piatti,on=ps.filter(p=>p.oggi),n=s=>on.filter(p=>statoP(p)===s).length,url=menuURL(UI.qrTav),qr=qrCanvas(url,360);
+ const row=p=>{const s=statoP(p);return `<div class="mr ${p.oggi?"":"off"} ${s}">
+  <label class="sw" title="Nel menu di oggi"><input type="checkbox" data-moggi="${p.id}" ${p.oggi?"checked":""}><span class="vh">${esc(p.nome)} nel menu di oggi</span></label>
+  <button class="mrn" type="button" data-medit="${p.id}"><b>${esc(p.nome)}</b><span>${esc(prezzoTxt(p.prezzo))}${p.tag.length?" · "+esc(p.tag.map(t=>TAGS[t]).join(", ")):""}</span></button>
+  <div class="qty">${p.qta==null?'<span class="bdg">Porzioni non contate</span>':`<button class="qb" type="button" data-mq="${p.id}" data-d="-1" aria-label="Una porzione in meno di ${esc(p.nome)}">−</button><input class="qn" type="number" min="0" inputmode="numeric" data-mn="${p.id}" value="${p.qta}" aria-label="Porzioni rimaste di ${esc(p.nome)}"><button class="qb" type="button" data-mq="${p.id}" data-d="1" aria-label="Una porzione in più di ${esc(p.nome)}">+</button>${p.inizio?`<span class="qtot">/ ${p.inizio}</span>`:""}`}</div>
+  <div class="mst"><span class="bdg ${s==="esaurito"?"ros":s==="ultimi"?"warn":"sal"}">${s==="esaurito"?"Esaurito":s==="ultimi"?"In esaurimento":"Disponibile"}</span>${p.qta>0?`<button class="link" type="button" data-mzero="${p.id}">esaurito</button>`:""}</div></div>`};
+ return `<div class="page"><span class="bgword" aria-hidden="true">Menu</span><div class="head"><h1>Menu</h1><span class="sp"></span><span class="live"><i></i>Sul QR dei tavoli · aggiornato alle ${oraTs(m.agg)}</span></div>
+ ${m.data!==TODAY?`<div class="alert" style="align-items:center;flex-wrap:wrap"><span style="flex:1">Il menu è fermo a ${esc(dataLunga(m.data))}: ai tavoli si legge «menu in preparazione».</span><button class="btn sm" type="button" data-act="mgiorno">Prepara il menu di oggi</button></div>`:""}
+ <div class="mgrid"><div>
+  <div class="mstat"><span class="bdg">${on.length} piatti nel menu di oggi</span>${n("ultimi")?`<span class="bdg warn">${n("ultimi")} in esaurimento</span>`:""}${n("esaurito")?`<span class="bdg ros">${n("esaurito")} ${n("esaurito")===1?"esaurito":"esauriti"}</span>`:""}</div>
+  ${CATS.map(c=>`<section class="card mcat"><div class="mch"><h3>${c}</h3><button class="btn ghost sm" type="button" data-mnew="${c}">+ Piatto</button></div>${ps.filter(p=>p.cat===c).map(row).join("")||'<p class="empty">Nessun piatto.</p>'}</section>`).join("")}
+  <p><button class="link" type="button" data-act="mgiorno">Nuova giornata: riparti dalle porzioni di inizio giornata</button></p>
+ </div>
+ <aside class="oside">
+  <div class="card qrcard"><h3 style="width:100%;text-align:left">QR per i tavoli</h3>${qr?`<img src="${qr.toDataURL()}" alt="Codice QR del menu">`:'<p class="empty">Il QR si disegna quando c\'è la rete.</p>'}
+   <label class="sw">Tavolo <select class="in" style="width:auto" data-qrtav="1"><option value="">Tutti</option>${TAVOLI.map(t=>`<option value="${t.n}" ${UI.qrTav===t.n?"selected":""}>${t.n} · ${t.z}</option>`).join("")}</select></label>
+   <div class="url">${esc(url)}</div>
+   <div class="fx"><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">Apri il menu clienti</a><button class="btn ghost sm" type="button" data-act="mqr" ${qr?"":"disabled"}>Scarica il cartoncino</button></div></div>
+  <div class="phone" aria-label="Anteprima: il menu sul telefono del cliente"><div class="phs">${vCliente(true)}</div></div>
+ </aside></div></div>`}
+function openPiatto(p,nuovo){UI.piatto=p;UI.piattoNuovo=!!nuovo;const conta=p.qta!=null;
+ dlg(nuovo?"Nuovo piatto":p.nome,`<div class="form">
+  <label>Nome<input class="in" id="mNome" value="${esc(p.nome)}"></label>
+  <label>Descrizione<input class="in" id="mDesc" value="${esc(p.desc)}" placeholder="facoltativa"></label>
+  <div class="two"><label>Sezione<select class="in" id="mCat">${CATS.map(c=>`<option ${c===p.cat?"selected":""}>${c}</option>`).join("")}</select></label><label>Prezzo (€)<input class="in" id="mPrezzo" type="number" min="0" step="0.1" value="${esc(p.prezzo??"")}"></label></div>
+  <div class="picks">${Object.entries(TAGS).map(([k,l])=>`<label class="pick"><input type="checkbox" data-mtag="${k}" ${p.tag.includes(k)?"checked":""}>${l}</label>`).join("")}</div>
+  <div class="picks"><label class="pick"><input type="checkbox" id="mConta" ${conta?"checked":""}>Conta le porzioni</label></div>
+  <div class="two" id="mQ" ${conta?"":"hidden"}><label>Porzioni a inizio giornata<input class="in" id="mIni" type="number" min="0" value="${esc(p.inizio??p.qta??10)}"></label><label>Porzioni rimaste ora<input class="in" id="mQta" type="number" min="0" value="${esc(p.qta??p.inizio??10)}"></label></div>
+  <p class="empty" style="padding:0;font-size:14px">Con ${SOGLIA} porzioni o meno il cliente legge «Ultime porzioni»; a zero, «Esaurito per oggi».</p></div>`,
+ `${nuovo?"":'<button class="btn ghost" type="button" data-act="mdel">Elimina</button>'}<span style="flex:1"></span><button class="btn ghost" value="x">Chiudi</button><button class="btn" type="button" data-act="msalva">Salva</button>`)}
+async function cartoncinoQR(tav){await fontPronti();const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),T=TINTE[0];
+ fondo(x,W,H,T);marchio(x,W/2,150,58,T.ink);x.textAlign="center";x.fillStyle=T.ink;x.font=hand(150);x.fillText("Menu di oggi",W/2,320);
+ x.font=jos(34,400);x.fillStyle=T.soft;x.fillText("Inquadra il codice: piatti del giorno",W/2,385);x.fillText("e disponibilità in tempo reale",W/2,430);
+ const q=qrCanvas(menuURL(tav),600);if(q){x.imageSmoothingEnabled=false;x.drawImage(q,(W-600)/2,480,600,600)}
+ if(tav){x.fillStyle=T.ink;x.font=hand(110);x.fillText("Tavolo "+tav,W/2,1195)}
+ x.font=jos(26,600);x.fillStyle=T.soft;spaziato(x,"CORSO VITTORIO ALFIERI 357 · ASTI",W/2,H-60,2);return c}
+
 /* ---------- render ---------- */
 let thT=null;
 function render(){
- const v=view();$("#view").innerHTML={calendario:vCal,tavoli:vTavoli,orari:vOrari,recensioni:vRec}[v]();
+ if(CLIENTE){const prima=UI.cliSnap;$("#view").innerHTML=vCliente(false);const snap={};
+  M().piatti.forEach(p=>{snap[p.id]=avTxt(p)+p.oggi;if(prima&&prima[p.id]!==snap[p.id])document.querySelector(`[data-cp="${p.id}"]`)?.classList.add("flash")});UI.cliSnap=snap;return}
+ const v=view();$("#view").innerHTML={calendario:vCal,menu:vMenu,tavoli:vTavoli,orari:vOrari,recensioni:vRec}[v]();
  document.documentElement.style.setProperty("--toph",($(".top")?.offsetHeight||64)+"px");nav();
  if(v==="calendario"){clearTimeout(thT);thT=setTimeout(async()=>{for(const im of document.querySelectorAll("[data-evthumb]")){const e=evById(im.dataset.evthumb);if(e)im.src=(await graficaEvento(e,"post")).toDataURL("image/jpeg",.7)}},60)}
  if(v==="orari")aggiornaOrari();
@@ -794,6 +950,10 @@ const modOr=()=>{L().mod=nowTs();save();render()};
 document.addEventListener("click",e=>{
  const t=e.target.closest("button");if(!t)return;const d=t.dataset;
  if(d.mock){mockEv(d.mock,d.evid);return}
+ if(d.mq){const p=pById(d.mq);if(!p||p.qta==null)return;p.qta=Math.max(0,p.qta+(+d.d));modMenu();render();document.querySelector(`[data-mq="${d.mq}"][data-d="${d.d}"]`)?.focus();if(p.qta===0)toast(`${p.nome}: esaurito, ai tavoli si vede subito`);return}
+ if(d.mzero){const p=pById(d.mzero);if(!p)return;const prima=p.qta;p.qta=0;modMenu();render();toast(`${p.nome}: esaurito per oggi`,"Annulla",()=>{p.qta=prima;modMenu();render()});return}
+ if(d.medit){const p=pById(d.medit);if(p)openPiatto(p);return}
+ if(d.mnew){openPiatto({id:uid(),cat:d.mnew,nome:"",prezzo:null,desc:"",qta:10,inizio:10,tag:[],oggi:true},true);setTimeout(()=>$("#mNome")?.focus(),50);return}
  if(d.giorno){UI.giorno=d.giorno;UI.tmese=d.giorno.slice(0,7);render();return}
  if(d.tm){const[y,m]=UI.tmese.split("-").map(Number),n=new Date(Date.UTC(y,m-1+(+d.tm),1));UI.tmese=`${n.getUTCFullYear()}-${pad(n.getUTCMonth()+1)}`;render();return}
  if(d.turno){UI.turno=d.turno;render();return}
@@ -837,6 +997,13 @@ document.addEventListener("click",e=>{
   case"pubblica":return condividiOrari();
   case"opost":case"ostory":{const k=d.act==="opost"?"post":"storia";if(UI.oc)scarica(UI.oc[k],`Caffetteria Mazzetti orari ${k}.png`);return}
   case"omock":return mockOrari();
+  case"mgiorno":{const keep=JSON.stringify(M());M().piatti.forEach(p=>{if(p.qta!=null&&p.inizio!=null)p.qta=p.inizio});M().data=TODAY;modMenu();render();toast("Menu di oggi pronto: porzioni ripartite","Annulla",()=>{S.menu=JSON.parse(keep);save();render()});return}
+  case"mqr":cartoncinoQR(UI.qrTav).then(c=>scarica(c,`Caffetteria Mazzetti QR menu${UI.qrTav?" tavolo "+UI.qrTav:""}.png`));return;
+  case"msalva":{const p=UI.piatto;if(!p)return;const nome=$("#mNome").value.trim();if(!nome){toast("Scrivi il nome del piatto");return}
+   const conta=$("#mConta").checked,num=id=>{const v=$("#"+id).value;return v===""?null:Math.max(0,+v)};
+   Object.assign(p,{nome,desc:$("#mDesc").value.trim(),cat:$("#mCat").value,prezzo:num("mPrezzo"),tag:[...document.querySelectorAll("[data-mtag]:checked")].map(x=>x.dataset.mtag),qta:conta?Math.round(num("mQta")??0):null,inizio:conta?num("mIni"):null});
+   if(UI.piattoNuovo)M().piatti.push(p);modMenu();UI.piatto=null;$("#dlg").close();render();toast(`${p.nome}: salvato, già sul menu dei tavoli`);return}
+  case"mdel":{const p=UI.piatto;if(!p)return;const i=M().piatti.indexOf(p);if(i<0)return;M().piatti.splice(i,1);modMenu();UI.piatto=null;$("#dlg").close();render();toast(`${p.nome}: eliminato`,"Annulla",()=>{M().piatti.splice(i,0,p);modMenu();render()});return}
  }
 });
 document.addEventListener("input",e=>{const t=e.target,d=t.dataset;
@@ -846,6 +1013,10 @@ document.addEventListener("input",e=>{const t=e.target,d=t.dataset;
  if(d.s!=null&&d.k==="nota"){L().spec[+d.s].nota=t.value;L().mod=nowTs();save();aggiornaOrari()}
 });
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset,Lc=L();
+ if(d.moggi){const p=pById(d.moggi);if(p){p.oggi=t.checked;modMenu();render();toast(`${p.nome}: ${p.oggi?"nel menu di oggi":"tolto dal menu di oggi"}`)}return}
+ if(d.mn){const p=pById(d.mn);if(p){p.qta=Math.max(0,Math.round(+t.value||0));modMenu();render()}return}
+ if(d.qrtav){UI.qrTav=t.value;render();return}
+ if(t.id==="mConta"){$("#mQ").hidden=!t.checked;return}
  if(d.ecan){const ev=evById(UI.ev);if(!ev)return;ev.canali=CANALI.map(c=>c[0]).filter(k=>k===d.ecan?t.checked:ev.canali.includes(k));save();return}
  if(d.ef==="data"||d.ef==="tipo")return;
  if(d.aperto){Lc.sett[+d.g]=t.checked?["08:30-00:00"]:[];modOr();return}
@@ -861,6 +1032,10 @@ document.addEventListener("dragover",e=>{const c=e.target.closest&&e.target.clos
 document.addEventListener("drop",e=>{const c=e.target.closest&&e.target.closest("[data-day]");if(!c||!drag)return;e.preventDefault();const ev=evById(drag);if(!ev||ev.data===c.dataset.day)return;
  const prima=ev.data;ev.data=c.dataset.day;ev.mod=nowTs();save();render();toast(`${ev.titolo}: spostato a ${fmtD(ev.data)}`,"Annulla",()=>{ev.data=prima;save();render()})});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$(".mockov")){e.stopPropagation();chiudiMock()}},true);
+/* pagina clienti: si aggiorna appena il gestionale salva (e ogni minuto, per «aperto ora») */
+if(CLIENTE){document.body.classList.add("cliente");document.title="Menu di oggi · Caffetteria Mazzetti";
+ addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);if(n&&n.menu){S=n;render()}}catch(x){}});
+ setInterval(render,60000)}
 render();
 }
 </script>
