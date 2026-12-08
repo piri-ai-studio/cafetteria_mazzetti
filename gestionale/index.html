@@ -403,6 +403,43 @@ body.cliente main{padding-bottom:30px}
 .cev .t{font-weight:700}.cev .s{font-size:13px;color:var(--dim)}
 .cft{text-align:center;font-size:12.5px;color:var(--dim);margin-top:26px;display:grid;gap:6px;justify-items:center}
 @media (prefers-reduced-motion:reduce){.live i,.cp.flash{animation:none}}
+/* ---------- bevande abbinate e ordini dal tavolo (classi nuove, non toccano le altre) ---------- */
+.mbev{font-size:44px;margin:26px 0 10px}
+.form label.pick{display:flex;gap:8px;font:600 13.5px/1 var(--text);letter-spacing:0;text-transform:none;color:var(--ink)}
+.cab{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin-top:8px;font-size:13.5px}
+.cab>em{font-style:normal;font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.cab span{white-space:nowrap}.cab span+span::before{content:"/";margin-right:10px;color:var(--faint);text-decoration:none;display:inline-block}.cab span.esaurito{color:var(--faint);text-decoration:line-through}
+.cadd{margin-left:auto;border:1.5px solid var(--ink);background:#fff;border-radius:20px;padding:6px 14px;font:700 13.5px/1 var(--text);cursor:pointer;color:var(--ink)}
+.cadd:hover{background:var(--salbg)}.cadd[disabled]{opacity:.35;cursor:default}
+.ccart{position:sticky;bottom:12px;margin-top:18px;display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:18px;padding:12px 14px 12px 18px;box-shadow:0 12px 30px rgba(28,28,28,.25)}
+.ccart b{flex:1;font-size:15px}.ccart .cadd{background:#fff;margin:0}
+.cstato{margin-top:14px;border:1.5px solid var(--ink);border-radius:14px;padding:10px 14px;display:grid;gap:4px;background:#fff}
+.cstato b{font-size:15px}.cstato span{font-size:13px;color:var(--dim)}
+.cstato.rifiutato{border-color:var(--ros)}.cstato.servito{border-color:var(--ok)}
+.cnota{font-size:13px;color:var(--dim);text-align:center;margin-top:14px}
+.scegli{display:grid;gap:8px}
+.scegli label{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff;font:600 15px/1.3 var(--text);letter-spacing:0;text-transform:none;color:var(--ink)}
+.scegli label:has(input:checked){border-color:var(--sal);background:var(--salbg)}
+.scegli input[type=radio]{width:18px;height:18px;accent-color:var(--sal);margin:0;flex:none}
+.scegli select{font-weight:400}
+.scegli label.no{opacity:.45;cursor:default}
+.scegli label span{flex:1}.scegli label small{color:var(--dim);font-size:12.5px;white-space:nowrap}
+.crow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed var(--line)}
+.crow div{flex:1}.crow small{display:block;color:var(--dim);font-size:13px}
+.ordtop{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 0}
+.ocols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:22px;align-items:start}
+.ocard{margin-bottom:14px}
+.ocard.nuovo{border-color:var(--ink);box-shadow:0 0 0 2px var(--warnbg)}
+.ohd{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.ohd b{font:700 30px/1 var(--hand)}.ohd span{font-size:13px;color:var(--dim)}
+.orow{padding:9px 0;border-bottom:1px dashed var(--line);display:grid;gap:4px}
+.orow .k,.orow .b{display:flex;gap:8px;align-items:baseline;font-weight:700}
+.orow .b{font-weight:600;padding-left:14px}
+.orow em{font-style:normal;font:700 10.5px/1 var(--text);letter-spacing:.08em;text-transform:uppercase;padding:3px 6px;border-radius:8px;background:var(--salbg);color:#2f6b5c;flex:none}
+.orow .b em{background:var(--warnbg);color:#8a4e53}
+.orow small{color:var(--ros);font-size:12px;font-weight:600}
+.onota{font-size:14px;margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--warnbg)}
+.ocard .fx{margin-top:12px}
 </style>
 </head>
 <body>
@@ -470,12 +507,19 @@ function demo(){
   Rv(5,"g","Chiara B.",5,-12,"Le cene letterarie con Ubik sono una delle cose più belle di Asti.","Grazie Chiara! Ti aspettiamo alla prossima."+F),
   Rv(6,"t","Luca M.",4,-6,"Atmosfera stupenda e cocktail perfetti. Prezzi un po' alti."),
   Rv(7,"t","Sophie D.",5,-15,"A charming literary café, the swing night was so much fun!","Thank you Sophie, come back soon!\nRiccardo, Valeria and the Caffetteria Mazzetti team","en")];
- return {eventi,loc,rev,pren:demoPren(),menu:demoMenu()};
+ const menu=demoMenu();return {eventi,loc,rev,pren:demoPren(),menu,ordini:demoOrdini(menu)};
 }
 /* menu del giorno: piatti di esempio (qta null = non si contano le porzioni) */
-function demoMenu(){const P=(cat,nome,prezzo,desc,qta,inizio)=>({id:uid(),cat,nome,prezzo,desc,qta,inizio:inizio??qta,tag:[],oggi:true});
+const BEV=["Birre","Bollicine","Vini bianchi","Vini rossi"];   // le sezioni «da bere»: si contano le bottiglie
+/* due ordini di esempio per la schermata della cucina (solo demo) */
+function demoOrdini(m){const id=n=>m.piatti.find(p=>p.nome===n),r=(a,b)=>{const p=id(a),q=b?id(b):null;return{p:p.id,n:p.nome,b:q?{p:q.id,n:q.nome+(q.cantina?" · "+q.cantina:"")}:null}};
+ const t=Date.now();return[
+  {id:"demo-o1",tavolo:"5",righe:[r("Tajarin 40 tuorli al ragù","Nebbiolo Langhe DOC"),r("Vitello tonnato","Roero Arneis")],note:"Il vitello senza capperi, grazie",stato:"nuovo",creato:t-3*60000,giorno:TODAY},
+  {id:"demo-o2",tavolo:"11",righe:[r("Hamburger piemontese con raschera e composta di cipolla rossa caramellata","IPA"),r("Pinsa alla pala condita in uscita («Ella», «Lardino», «Caprina»)",null)],note:"",stato:"in preparazione",creato:t-14*60000,giorno:TODAY}]}
+function demoMenu(){const P=(cat,nome,...r)=>{if(BEV.includes(cat)){const[cantina,prezzo,desc,qta,inizio]=r;return{id:uid(),cat,nome,cantina,prezzo,desc,qta,inizio:inizio??qta,tag:[],oggi:true}}
+  const[prezzo,desc,qta,inizio]=r;return{id:uid(),cat,nome,prezzo,desc,qta,inizio:inizio??qta,tag:[],oggi:true,abbina:[]}};
  // piatti e prezzi dal menu del sito (caffetteriamazzetti.it/menu, pagine del 5 settembre 2026); le porzioni sono di esempio
- return {fonte:"sito-2026-09",data:TODAY,agg:nowTs(),piatti:[
+ const m={fonte:"sito-2026-12",data:TODAY,agg:nowTs(),piatti:[
   P("Tutte le ore","Crostone integrale con lardo",8,"Integral bread with lard",null),
   P("Tutte le ore","Pane burro e acciughe",8,"Bread, butter and anchovies",null),
   P("Tutte le ore","Filoncino caprino, pomodori secchi e olive taggiasche",8,"Black bread, cheese, dry tomatoes and taggiasca olives",null),
@@ -505,17 +549,62 @@ function demoMenu(){const P=(cat,nome,prezzo,desc,qta,inizio)=>({id:uid(),cat,no
   P("Dolci","Tiramisù",5,"Tiramisu",6,10),
   P("Dolci","Bunet",5,"Almond cookies, dark chocolate, eggs",1,8),
   P("Dolci","Tarte tatin",6,"Tarte tatin",4,6),
-  P("Dolci","Aggiunta gelato",2,"With ice cream",null)]}}
+  P("Dolci","Aggiunta gelato",2,"With ice cream",null),
+  // da bere: carta dei vini del sito (pagine 2023-2024, prezzo della bottiglia); le birre sul sito sono solo stili, senza marca né prezzo
+  P("Birre","Pils","",null,"Bassa fermentazione, luppolo Saaz",12,24),
+  P("Birre","Lager","",null,"Bassa fermentazione",18,24),
+  P("Birre","IPA","",null,"India Pale Ale, alta fermentazione",2,12),
+  P("Birre","Weiss","",null,"Birra di frumento non filtrata",9,12),
+  P("Birre","Saison","",null,"Chiara, alta fermentazione, tipica della Vallonia",6,8),
+  P("Birre","Tripel","",null,"Ale forte d'abbazia",5,6),
+  P("Birre","Stout","",null,"Scura, malto d'orzo tostato",0,6),
+  P("Bollicine","Alta Langa","Pianbello",35,"Metodo classico · Loazzolo (AT)",4,6),
+  P("Bollicine","Alta Langa 100 mesi","Tosti",45,"Metodo classico · Canelli (AT)",2,3),
+  P("Bollicine","Franciacorta DOCG","Monterossa",40,"Metodo classico · Bornato di Cazzago (BS)",3,4),
+  P("Bollicine","Trento DOC","Ferrari",35,"Metodo classico · Trento",5,6),
+  P("Bollicine","Prosecco Conegliano","Costa Alta",25,"Metodo Charmat · (TV)",6,6),
+  P("Bollicine","Moscato d'Asti DOCG","Pianbello",25,"Metodo Charmat · Canelli (AT)",4,6),
+  P("Vini bianchi","Roero Arneis","Marco Porello",25,"Canale (CN)",5,6),
+  P("Vini bianchi","Timorasso","Vigneti Massa",35,"Monleale (AL)",1,4),
+  P("Vini bianchi","Gavi","Villasparina",30,"Gavi (AL)",4,6),
+  P("Vini bianchi","Nascetta Langhe","Diego Conterno",30,"Monforte d'Alba (CN)",3,4),
+  P("Vini bianchi","Chardonnay Langhe","Mauro Molino",30,"La Morra (CN)",4,6),
+  P("Vini bianchi","Riesling","Berg Tottland",35,"Germania",2,3),
+  P("Vini bianchi","Falanghina","Campi Flegrei",30,"Bacoli (NA)",3,4),
+  P("Vini rossi","Barbera d'Asti DOCG","Stella",25,"Costigliole d'Asti (AT)",7,8),
+  P("Vini rossi","Barbera Superiore DOCG","La Spinetta",30,"Castagnole Lanze (AT)",4,6),
+  P("Vini rossi","Nizza DOCG","Michele Chiarlo",35,"Calamandrana (AT)",3,4),
+  P("Vini rossi","Barbaresco DOCG","Abrigo",35,"Treiso (CN)",2,4),
+  P("Vini rossi","Barolo DOCG 2018","F.lli Barale",45,"Barolo (CN)",0,3),
+  P("Vini rossi","Nebbiolo Langhe DOC","Mauro Molino",30,"La Morra (CN)",5,6),
+  P("Vini rossi","Dolcetto Langhe","Mauro Molino",25,"La Morra (CN)",4,6),
+  P("Vini rossi","Grignolino DOCG","F.lli Rovero",25,"San Marzanotto (AT)",3,4),
+  P("Vini rossi","Ruchè","Ferraris",30,"Castagnole Monferrato (AT)",2,4),
+  P("Vini rossi","Pinot nero DOC","Colombo",30,"Bubbio (AT)",3,4)]};
+ // abbinamenti di esempio: il gestore li cambia dalla scheda di ogni piatto
+ const per=n=>m.piatti.find(p=>p.nome===n)?.id;
+ const AB={"Crostone integrale con lardo":["Barbera d'Asti DOCG","Lager"],"Pane burro e acciughe":["Alta Langa","Roero Arneis"],
+  "Pinsa alla pala condita in uscita («Ella», «Lardino», «Caprina»)":["Pils","Barbera d'Asti DOCG"],"Tagliere misto di affettati e formaggi":["Dolcetto Langhe","Barbera Superiore DOCG","Weiss"],
+  "Carne cruda":["Nebbiolo Langhe DOC","Ruchè"],"Vitello tonnato":["Roero Arneis","Alta Langa"],"Insalata russa":["Gavi","Pils"],
+  "Antipasto misto: carne cruda, vitello tonnato, insalata russa":["Grignolino DOCG","Roero Arneis"],"Antipasto piemontese":["Grignolino DOCG","Nascetta Langhe"],
+  "Tajarin 40 tuorli al ragù":["Nebbiolo Langhe DOC","Barbera Superiore DOCG"],"Agnolotto del plin burro e salvia / ragù":["Dolcetto Langhe","Barbaresco DOCG"],
+  "Agnolotti di magro burro e salvia":["Chardonnay Langhe","Timorasso"],"Gnocchi di patate al pomodoro / fonduta di gorgonzola":["Barbera d'Asti DOCG","Saison"],
+  "Cotoletta di pollo o vitello alla milanese":["Franciacorta DOCG","Lager"],"Hamburger piemontese con raschera e composta di cipolla rossa caramellata":["IPA","Barbera Superiore DOCG"],
+  "Polpo del Marocco scottato con composta di pomodori verdi":["Falanghina","Trento DOC"],"Gamberi rossi di Sicilia saltati sale e pepe":["Alta Langa 100 mesi","Riesling"],
+  "Torta di nocciole":["Moscato d'Asti DOCG"],"Bunet":["Moscato d'Asti DOCG","Stout"],"Tiramisù":["Moscato d'Asti DOCG"]};
+ m.piatti.forEach(p=>{p.abbina=(AB[p.nome]||[]).map(per).filter(Boolean)});
+ return m}
 const KEY="caffetteriamazzetti-gestionale-demo-v1";
 /* con firebase-config.js compilato i dati stanno su Firestore (vedi MESSA_ONLINE.md); senza, demo nel localStorage */
 const FBC=window.MAZZETTI_FIREBASE||null;
 let CLOUD=null;
 let S;
-if(FBC)S={eventi:[],loc:null,rev:[],pren:[],menu:{fonte:"",data:"",agg:nowTs(),piatti:[]}};
+if(FBC)S={eventi:[],loc:null,rev:[],pren:[],ordini:[],menu:{fonte:"",data:"",agg:nowTs(),piatti:[]}};
 else{try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
  if(!S||!S.eventi||!S.loc)S=demo();
  if(!S.pren)S.pren=demoPren();
- if(!S.menu||S.menu.fonte!=="sito-2026-09")S.menu=demoMenu();}   // i piatti inventati della prima versione lasciano il posto a quelli del sito
+ if(!S.menu||S.menu.fonte!=="sito-2026-12"){S.menu=demoMenu();S.ordini=demoOrdini(S.menu)}   // menu del sito, ora con birre, vini e abbinamenti
+ if(!S.ordini)S.ordini=[];}
 const UI={cal:TODAY.slice(0,7),rloc:"tutti",rf:"da",show:false,foto:{}};
 function save(){if(CLOUD){CLOUD.sync();return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const evById=id=>S.eventi.find(e=>e.id===id);
@@ -541,9 +630,9 @@ const daPubblicare=()=>L().mod&&(!L().pub||L().mod>L().pub.quando);
 /* ---------- icone ---------- */
 const IC={calendario:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',orari:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',tavoli:'<circle cx="12" cy="12" r="4.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21"/>',recensioni:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',menu:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2.2 1.2-3.5 4-3.5 8.5H17"/>'};
 const VIEWS=[["calendario","Calendario"],["menu","Menu"],["tavoli","Tavoli"],["orari","Orari"],["recensioni","Recensioni"]];
-const view=()=>{const v=location.hash.slice(1);return VIEWS.some(x=>x[0]===v)?v:"calendario"};
-function nav(){const cnt={tavoli:S.pren.filter(p=>p.stato==="richiesta").length,calendario:S.eventi.filter(e=>e.data>=TODAY&&statoEv(e)!=="pub").length,orari:daPubblicare()?1:0,recensioni:S.rev.filter(r=>!r.risposta).length,menu:S.menu.data!==TODAY?1:S.menu.piatti.filter(p=>p.oggi&&statoP(p)!=="disp").length};
- $("#nav").innerHTML=VIEWS.map(([k,l])=>`<a href="#${k}" ${k===view()?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span>${l}</span>${cnt[k]?`<span class="n">${cnt[k]}</span>`:""}</a>`).join("")}
+const view=()=>{const v=location.hash.slice(1);return v==="ordini"||VIEWS.some(x=>x[0]===v)?v:"calendario"};   // «ordini» non è nella barra: ci si arriva dal Menu
+function nav(){const cnt={tavoli:S.pren.filter(p=>p.stato==="richiesta").length,calendario:S.eventi.filter(e=>e.data>=TODAY&&statoEv(e)!=="pub").length,orari:daPubblicare()?1:0,recensioni:S.rev.filter(r=>!r.risposta).length,menu:(S.menu.data!==TODAY?1:S.menu.piatti.filter(p=>p.oggi&&!isBev(p)&&statoP(p)!=="disp").length)+(S.ordini||[]).filter(o=>o.giorno===TODAY&&o.stato==="nuovo").length};
+ $("#nav").innerHTML=VIEWS.map(([k,l])=>`<a href="#${k}" ${k===view()||(k==="menu"&&view()==="ordini")?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span>${l}</span>${cnt[k]?`<span class="n">${cnt[k]}</span>`:""}</a>`).join("")}
 
 /* ---------- tavoli e prenotazioni ---------- */
 const TAVOLI=[{id:"S1",n:"1",z:"Sala",p:2},{id:"S2",n:"2",z:"Sala",p:2},{id:"S3",n:"3",z:"Sala",p:4},{id:"S4",n:"4",z:"Sala",p:4},{id:"S5",n:"5",z:"Sala",p:4},{id:"S6",n:"6",z:"Sala",p:6},
@@ -889,7 +978,8 @@ const TAGS={veg:"Vegetariano",vegan:"Vegano",gf:"Senza glutine"};
 const SOGLIA=3;   // da qui in giù il cliente vede «Ultime porzioni»
 const M=()=>S.menu,pById=id=>M().piatti.find(p=>p.id===id);
 const statoP=p=>p.qta==null?"disp":p.qta<=0?"esaurito":p.qta<=SOGLIA?"ultimi":"disp";
-const avTxt=p=>{const s=statoP(p);return s==="esaurito"?"Esaurito per oggi":s==="ultimi"?(p.qta===1?"Ultima porzione":`Ultime ${p.qta} porzioni`):"Disponibile"};
+const isBev=p=>BEV.includes(p.cat),nomeB=p=>p.nome+(p.cantina?" · "+p.cantina:"");
+const avTxt=p=>{const s=statoP(p),b=isBev(p);return s==="esaurito"?"Esaurito per oggi":s==="ultimi"?(p.qta===1?(b?"Ultima bottiglia":"Ultima porzione"):`Ultime ${p.qta} ${b?"bottiglie":"porzioni"}`):"Disponibile"};
 const prezzoTxt=n=>n==null||n===""?"":(Number.isInteger(+n)?String(+n):(+n).toFixed(2).replace(".",","))+" €";
 const oraTs=ts=>{const d=new Date(ts);return `${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const modMenu=()=>{M().agg=nowTs();save()};
@@ -899,32 +989,94 @@ function qrCanvas(text,px){if(typeof qrcode!=="function")return null;
  try{const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount(),m=2,cell=Math.max(2,Math.floor(px/(n+2*m))),c=document.createElement("canvas");c.width=c.height=cell*(n+2*m);
   const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.fillStyle="#1c1c1c";for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+m)*cell,(r+m)*cell,cell,cell);return c}catch(e){return null}}
 
+/* ordini dal tavolo: il cliente sceglie piatto e bevanda, l'ordine arriva alla schermata della cucina e del bar */
+const MIEI="mazzetti-miei-ordini";
+UI.cart=(()=>{try{return JSON.parse(sessionStorage.getItem("mazzetti-carrello")||"[]")}catch(e){return[]}})();
+UI.statiOrd={};
+const salvaCart=()=>{try{sessionStorage.setItem("mazzetti-carrello",JSON.stringify(UI.cart))}catch(e){}};
+function mieiOrdini(){try{return JSON.parse(localStorage.getItem(MIEI)||"[]").filter(o=>o.giorno===TODAY)}catch(e){return[]}}
+const tavCli=()=>TAVOLI.some(t=>t.n===TAV_CLI)?TAV_CLI:"";
+const puoOrdinare=()=>CLIENTE&&aperto().ok&&M().data===TODAY;
+const idOrdine=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,"0")).join("");
+const nuoviOrdini=()=>(S.ordini||[]).filter(o=>o.giorno===TODAY&&o.stato==="nuovo");
+const STXT={nuovo:["Ordine inviato","Tra poco la cucina lo prende in carico"],"in preparazione":["In preparazione","Piatti e bevande arrivano al tavolo"],servito:["Servito","Buon appetito!"],rifiutato:["Ordine non accettato","Chiedi pure al personale"]};
+
 /* la pagina che vede il cliente (anche come anteprima nel gestionale) */
 function vCliente(ante){
- const a=aperto(),m=M(),ps=m.piatti.filter(p=>p.oggi),cats=CATS.filter(c=>ps.some(p=>p.cat===c));
- const item=p=>{const s=statoP(p);return `<div class="cp ${s}" data-cp="${p.id}"><div class="cpn"><b>${esc(p.nome)}</b><span class="cpp">${esc(prezzoTxt(p.prezzo))}</span></div>${p.desc?`<p>${esc(p.desc)}</p>`:""}<div class="cps"><span class="cav ${s}"><i></i>${esc(avTxt(p))}</span>${p.tag.map(t=>`<span class="tg">${esc(TAGS[t]||t)}</span>`).join("")}</div></div>`};
+ const a=aperto(),m=M(),ps=m.piatti.filter(p=>p.oggi),cats=CATS.filter(c=>ps.some(p=>p.cat===c)),bcats=BEV.filter(c=>ps.some(p=>p.cat===c));
+ const ord=!ante&&a.ok&&m.data===TODAY;
+ const bevOggi=id=>{const b=pById(id);return b&&b.oggi?b:null};
+ const item=p=>{const s=statoP(p),ab=(p.abbina||[]).map(bevOggi).filter(Boolean);
+  return `<div class="cp ${s}" data-cp="${p.id}"><div class="cpn"><b>${esc(nomeB(p))}</b><span class="cpp">${esc(prezzoTxt(p.prezzo))}</span></div>${p.desc?`<p>${esc(p.desc)}</p>`:""}<div class="cps"><span class="cav ${s}"><i></i>${esc(avTxt(p))}</span>${p.tag.map(t=>`<span class="tg">${esc(TAGS[t]||t)}</span>`).join("")}${ord?`<button class="cadd" type="button" data-cadd="${p.id}" ${s==="esaurito"?"disabled":""} aria-label="Aggiungi ${esc(nomeB(p))} all'ordine">Aggiungi</button>`:""}</div>
+  ${ab.length?`<div class="cab"><em>Da bere</em>${ab.map(b=>{const sb=statoP(b);return `<span class="${sb}">${esc(nomeB(b))}${b.prezzo!=null&&b.prezzo!==""?" "+esc(prezzoTxt(b.prezzo)):""}${sb==="ultimi"?" · "+esc(avTxt(b).toLowerCase()):""}</span>`}).join("")}</div>`:""}</div>`};
+ const sez=c=>`<h2>${c}</h2>${ps.filter(p=>p.cat===c).sort((x,y)=>(statoP(x)==="esaurito")-(statoP(y)==="esaurito")).map(item).join("")}`;
  const evs=S.eventi.filter(e=>e.data>=TODAY&&e.pub).sort((x,y)=>(x.data+x.ora).localeCompare(y.data+y.ora)).slice(0,3);
  const piatti=m.data!==TODAY?'<p class="empty" style="text-align:center;margin-top:18px">Il menu di oggi è in preparazione: chiedi pure al personale.</p>'
-  :cats.map(c=>`<h2>${c}</h2>${ps.filter(p=>p.cat===c).sort((x,y)=>(statoP(x)==="esaurito")-(statoP(y)==="esaurito")).map(item).join("")}`).join("")||'<p class="empty" style="text-align:center">Nessun piatto in menu oggi.</p>';
+  :(cats.map(sez).join("")+bcats.map(sez).join(""))||'<p class="empty" style="text-align:center">Nessun piatto in menu oggi.</p>';
+ const miei=ante?[]:mieiOrdini().slice(-3).map(o=>({...o,...((CLOUD?UI.statiOrd[o.id]:S.ordini.find(x=>x.id===o.id))||{})}));
+ const stati=miei.map(o=>{const t=STXT[o.stato]||["Invio in corso…","L'ordine sta arrivando alla cucina"];return `<div class="cstato ${esc(o.stato||"")}" role="status"><b>${t[0]} · ore ${oraTs(o.creato)}</b><span>${t[1]}</span></div>`}).reverse().join("");
+ const n=UI.cart.length;
  return `<div class="cli"><header class="ch"><div class="logo">CAFFETTERIA${dotsH}MAZZETTI</div><h1>Menu di oggi</h1><div class="sub">${esc(dataLunga(TODAY))}</div>
   <div class="row">${TAV_CLI&&!ante?`<span class="bdg">Tavolo ${esc(TAV_CLI)}</span>`:""}<span class="bdg ${a.ok?"sal":"ros"}">${esc(a.t)}</span></div></header>
+  ${stati}${!ante&&!ord&&m.data===TODAY?'<p class="cnota">Gli ordini dal tavolo si aprono quando il locale è aperto.</p>':""}
   ${piatti}
+  ${ord&&n?`<div class="ccart"><b>Il tuo ordine · ${n} ${n===1?"piatto":"piatti"}</b><button class="cadd" type="button" data-cord="1">Rivedi e invia</button></div>`:""}
   ${evs.length?`<h2>Prossime serate</h2>${evs.map(e=>`<div class="cev"><div class="dd"><b>${+e.data.slice(8)}</b><span>${MB[+e.data.slice(5,7)-1]}</span></div><div><div class="t">${esc(e.titolo)}</div><div class="s">${esc(GIORNI[wdOf(e.data)].toLowerCase())} · ore ${esc(e.ora)}${e.prezzo?" · "+esc(e.prezzo):""}</div></div></div>`).join("")}`:""}
   <footer class="cft"><span class="live"><i></i>Disponibilità in tempo reale</span><span>Aggiornato alle ${oraTs(m.agg)} · per gli allergeni chiedi al personale</span><span>${esc(LOCALE.ind)} · ${esc(LOCALE.tel)}</span></footer></div>`}
+/* «Aggiungi»: per un piatto si sceglie la bevanda (quelle abbinate, un'altra dalla carta o niente); una bevanda da sola va dritta nell'ordine */
+function apriScelta(p){if(!p)return;if(isBev(p)){aggiungi(p.id,null);return}
+ UI.scelta=p.id;const ab=(p.abbina||[]).map(pById).filter(b=>b&&b.oggi),altri=M().piatti.filter(b=>isBev(b)&&b.oggi&&statoP(b)!=="esaurito"&&!ab.includes(b));
+ const pz=b=>b.prezzo!=null&&b.prezzo!==""?prezzoTxt(b.prezzo):"";
+ const opt=b=>{const s=statoP(b);return `<label class="${s==="esaurito"?"no":""}"><input type="radio" name="cb" value="${b.id}" ${s==="esaurito"?"disabled":""}><span>${esc(nomeB(b))}</span><small>${esc([pz(b),s!=="disp"?avTxt(b).toLowerCase():""].filter(Boolean).join(" · "))}</small></label>`};
+ dlg(p.nome,`<div class="form"><p style="margin:0;color:var(--dim)">Cosa bevi con questo piatto? La bottiglia esce insieme al piatto.</p><div class="scegli">${ab.map(opt).join("")}
+  ${altri.length?`<label><input type="radio" name="cb" value="altro"><span>${ab.length?"Un'altra birra o bottiglia":"Una birra o una bottiglia"}<select class="in" id="cAltro" style="margin-top:6px">${BEV.map(c=>{const l=altri.filter(b=>b.cat===c);return l.length?`<optgroup label="${c}">${l.map(b=>`<option value="${b.id}">${esc(nomeB(b))}${pz(b)?" · "+esc(pz(b)):""}</option>`).join("")}</optgroup>`:""}).join("")}</select></span></label>`:""}
+  <label><input type="radio" name="cb" value=""><span>Nessuna bevanda</span></label></div></div>`,
+ `<span style="flex:1"></span><button class="btn ghost" value="x">Chiudi</button><button class="btn" type="button" data-act="cagg">Aggiungi all'ordine</button>`);
+ (document.querySelector('[name=cb]:not(:disabled)')||{}).checked=true}
+function aggiungi(pid,bid){const p=pById(pid);if(!p)return;UI.cart.push({p:pid,b:bid||null});salvaCart();if($("#dlg").open)$("#dlg").close();render();
+ const b=bid?pById(bid):null;toast(`${nomeB(p)}${b?" con "+nomeB(b):""}: nell'ordine`)}
+function apriOrdine(){const tav=tavCli();
+ const righe=UI.cart.map((c,i)=>{const p=pById(c.p),b=c.b?pById(c.b):null;return p?`<div class="crow"><div><b>${esc(nomeB(p))}</b>${b?`<small>con ${esc(nomeB(b))}</small>`:""}${statoP(p)==="esaurito"?'<small style="color:var(--ros)">appena finito</small>':""}</div><button class="link" type="button" data-ctogli="${i}">Togli</button></div>`:""}).join("");
+ dlg("Il tuo ordine",`<div class="form"><div>${righe||'<p class="empty">Ordine vuoto.</p>'}</div>
+  ${tav?`<p style="margin:0">Tavolo <b>${esc(tav)}</b></p>`:`<label>Il tuo tavolo<select class="in" id="cTav"><option value="">Scegli…</option>${TAVOLI.map(t=>`<option value="${t.n}" ${UI.cTav===t.n?"selected":""}>${t.n} · ${t.z}</option>`).join("")}</select></label>`}
+  <label>Note per la cucina<input class="in" id="cNote" maxlength="300" value="${esc(UI.cNote||"")}" placeholder="allergie, cotture, senza…"></label>
+  <p class="empty" style="padding:0;font-size:13px">Piatti e bevande arrivano alla cucina e al bar insieme. Il conto si chiede al personale.</p></div>`,
+ `<span style="flex:1"></span><button class="btn ghost" value="x">Continua a scegliere</button><button class="btn" type="button" data-act="cinvia" ${UI.cart.length?"":"disabled"}>Invia alla cucina</button>`)}
+async function inviaOrdine(){const tav=tavCli()||$("#cTav")?.value||"";if(!tav){toast("Scegli il tuo tavolo");$("#cTav")?.focus();return}
+ if(!puoOrdinare()){toast("Ora non si può ordinare dal tavolo: chiedi al personale");return}
+ const righe=UI.cart.map(c=>{const p=pById(c.p),b=c.b?pById(c.b):null;return p&&statoP(p)!=="esaurito"?{p:p.id,n:nomeB(p),b:b&&statoP(b)!=="esaurito"?{p:b.id,n:nomeB(b)}:null}:null}).filter(Boolean);
+ if(!righe.length){toast("Quello che avevi scelto è appena finito: scegli altro");return}
+ const o={id:idOrdine(),tavolo:tav,righe,note:($("#cNote")?.value||"").trim().slice(0,300),stato:"nuovo",creato:Date.now(),giorno:TODAY};
+ const btn=$('[data-act="cinvia"]');if(btn)btn.disabled=true;let lento=false;
+ try{if(CLOUD)await CLOUD.invia(o);else{S.ordini.push(o);save()}}
+ catch(e){if(e?.code!=="lento"){console.error(e);toast("Ordine non inviato: "+motivo(e)+". Riprova");if(btn)btn.disabled=false;return}lento=true}
+ const miei=mieiOrdini();miei.push({id:o.id,giorno:TODAY,creato:o.creato});try{localStorage.setItem(MIEI,JSON.stringify(miei))}catch(e){}
+ if(CLOUD)CLOUD.segui(o.id);
+ const tolti=UI.cart.length-righe.length;UI.cart=[];UI.cNote="";salvaCart();$("#dlg").close();render();scrollTo({top:0,behavior:reduceMotion()?"auto":"smooth"});
+ toast(lento?"La rete è lenta: l'ordine parte appena può. Se non vedi «In preparazione», chiedi al personale":tolti?"Ordine inviato. Qualcosa era appena finito e l'abbiamo tolto":"Ordine inviato alla cucina")}
+/* staff: suono e avviso quando arriva un ordine nuovo */
+function avvisaOrdini(){if(CLIENTE)return;const ids=nuoviOrdini().map(o=>o.id);
+ if(UI.ordNoti){const arr=ids.filter(id=>!UI.ordNoti.has(id));if(arr.length){const o=S.ordini.find(x=>x.id===arr[0]);poTing(0);setTimeout(()=>poTing(2),160);
+  toast(arr.length>1?`${arr.length} ordini nuovi dai tavoli`:`Nuovo ordine dal tavolo ${o.tavolo}`,view()==="ordini"?"":"Apri",()=>{location.hash="ordini"})}}
+ UI.ordNoti=new Set(ids)}
 
 /* la sezione Menu del gestionale */
 function vMenu(){
- const m=M(),ps=m.piatti,on=ps.filter(p=>p.oggi),n=s=>on.filter(p=>statoP(p)===s).length,url=menuURL(UI.qrTav),qr=qrCanvas(url,360);
+ const m=M(),ps=m.piatti,on=ps.filter(p=>p.oggi),n=s=>on.filter(p=>statoP(p)===s).length,url=menuURL(UI.qrTav),qr=qrCanvas(url,360),nOrd=nuoviOrdini().length,nB=on.filter(isBev).length;
+ const abTxt=p=>(p.abbina||[]).map(pById).filter(Boolean).map(b=>b.nome).join(", ");
  const row=p=>{const s=statoP(p);return `<div class="mr ${p.oggi?"":"off"} ${s}">
   <label class="sw" title="Nel menu di oggi"><input type="checkbox" data-moggi="${p.id}" ${p.oggi?"checked":""}><span class="vh">${esc(p.nome)} nel menu di oggi</span></label>
-  <button class="mrn" type="button" data-medit="${p.id}"><b>${esc(p.nome)}</b><span>${esc(prezzoTxt(p.prezzo))}${p.tag.length?" · "+esc(p.tag.map(t=>TAGS[t]).join(", ")):""}</span></button>
-  <div class="qty">${p.qta==null?'<span class="bdg">Porzioni non contate</span>':`<button class="qb" type="button" data-mq="${p.id}" data-d="-1" aria-label="Una porzione in meno di ${esc(p.nome)}">−</button><input class="qn" type="number" min="0" inputmode="numeric" data-mn="${p.id}" value="${p.qta}" aria-label="Porzioni rimaste di ${esc(p.nome)}"><button class="qb" type="button" data-mq="${p.id}" data-d="1" aria-label="Una porzione in più di ${esc(p.nome)}">+</button>${p.inizio?`<span class="qtot">/ ${p.inizio}</span>`:""}`}</div>
+  <button class="mrn" type="button" data-medit="${p.id}"><b>${esc(p.nome)}</b><span>${esc([p.cantina,prezzoTxt(p.prezzo),p.tag.map(t=>TAGS[t]).join(", "),abTxt(p)?"da bere: "+abTxt(p):""].filter(Boolean).join(" · "))}</span></button>
+  <div class="qty">${p.qta==null?`<span class="bdg">${isBev(p)?"Bottiglie":"Porzioni"} non contate</span>`:`<button class="qb" type="button" data-mq="${p.id}" data-d="-1" aria-label="${isBev(p)?"Una bottiglia":"Una porzione"} in meno di ${esc(p.nome)}">−</button><input class="qn" type="number" min="0" inputmode="numeric" data-mn="${p.id}" value="${p.qta}" aria-label="${isBev(p)?"Bottiglie":"Porzioni"} rimaste di ${esc(p.nome)}"><button class="qb" type="button" data-mq="${p.id}" data-d="1" aria-label="${isBev(p)?"Una bottiglia":"Una porzione"} in più di ${esc(p.nome)}">+</button>${p.inizio?`<span class="qtot">/ ${p.inizio}</span>`:""}`}</div>
   <div class="mst"><span class="bdg ${s==="esaurito"?"ros":s==="ultimi"?"warn":"sal"}">${s==="esaurito"?"Esaurito":s==="ultimi"?"In esaurimento":"Disponibile"}</span>${p.qta>0?`<button class="link" type="button" data-mzero="${p.id}">esaurito</button>`:""}</div></div>`};
- return `<div class="page"><span class="bgword" aria-hidden="true">Menu</span><div class="head"><h1>Menu</h1><span class="sp"></span><span class="live"><i></i>Sul QR dei tavoli · aggiornato alle ${oraTs(m.agg)}</span></div>
+ const sez=(c,cosa)=>`<section class="card mcat"><div class="mch"><h3>${c}</h3><button class="btn ghost sm" type="button" data-mnew="${c}">+ ${cosa}</button></div>${ps.filter(p=>p.cat===c).map(row).join("")||`<p class="empty">Nessun${cosa==="Piatto"?" piatto":"a bevanda"}.</p>`}</section>`;
+ return `<div class="page"><span class="bgword" aria-hidden="true">Menu</span><div class="head"><h1>Menu</h1><span class="sp"></span><span class="live"><i></i>Sul QR dei tavoli · aggiornato alle ${oraTs(m.agg)}</span><a class="btn ${nOrd?"":"ghost"} sm" href="#ordini">Ordini dai tavoli${nOrd?` · ${nOrd} ${nOrd===1?"nuovo":"nuovi"}`:""}</a></div>
  ${m.data!==TODAY?`<div class="alert" style="align-items:center;flex-wrap:wrap"><span style="flex:1">${m.data?`Il menu è fermo a ${esc(dataLunga(m.data))}`:"Il menu di oggi non è ancora pronto"}: ai tavoli si legge «menu in preparazione».</span><button class="btn sm" type="button" data-act="mgiorno">Prepara il menu di oggi</button></div>`:""}
  <div class="mgrid"><div>
-  <div class="mstat"><span class="bdg">${on.length} piatti nel menu di oggi</span>${n("ultimi")?`<span class="bdg warn">${n("ultimi")} in esaurimento</span>`:""}${n("esaurito")?`<span class="bdg ros">${n("esaurito")} ${n("esaurito")===1?"esaurito":"esauriti"}</span>`:""}</div>
-  ${CATS.map(c=>`<section class="card mcat"><div class="mch"><h3>${c}</h3><button class="btn ghost sm" type="button" data-mnew="${c}">+ Piatto</button></div>${ps.filter(p=>p.cat===c).map(row).join("")||'<p class="empty">Nessun piatto.</p>'}</section>`).join("")}
+  <div class="mstat"><span class="bdg">${on.length-nB} piatti nel menu di oggi</span>${nB?`<span class="bdg">${nB} birre e vini</span>`:""}${n("ultimi")?`<span class="bdg warn">${n("ultimi")} in esaurimento</span>`:""}${n("esaurito")?`<span class="bdg ros">${n("esaurito")} ${n("esaurito")===1?"esaurito":"esauriti"}</span>`:""}</div>
+  ${CATS.map(c=>sez(c,"Piatto")).join("")}
+  <h2 class="mbev">Da bere</h2>
+  ${BEV.map(c=>sez(c,"Bevanda")).join("")}
   <p><button class="link" type="button" data-act="mgiorno">Nuova giornata: riparti dalle porzioni di inizio giornata</button></p>
  </div>
  <aside class="oside">
@@ -934,15 +1086,19 @@ function vMenu(){
    <div class="fx"><a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener">Apri il menu clienti</a><button class="btn ghost sm" type="button" data-act="mqr" ${qr?"":"disabled"}>Scarica il cartoncino</button></div></div>
   <div class="phone" aria-label="Anteprima: il menu sul telefono del cliente"><div class="phs">${vCliente(true)}</div></div>
  </aside></div></div>`}
-function openPiatto(p,nuovo){UI.piatto=p;UI.piattoNuovo=!!nuovo;const conta=p.qta!=null;
- dlg(nuovo?"Nuovo piatto":p.nome,`<div class="form">
+function openPiatto(p,nuovo){UI.piatto=p;UI.piattoNuovo=!!nuovo;const conta=p.qta!=null,b=isBev(p),u=b?"Bottiglie":"Porzioni";
+ const bevs=M().piatti.filter(isBev),sel=new Set(p.abbina||[]),tit="margin:0 0 8px;font:600 12px/1.3 var(--text);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)";
+ dlg(nuovo?(b?"Nuova bevanda":"Nuovo piatto"):nomeB(p),`<div class="form">
   <label>Nome<input class="in" id="mNome" value="${esc(p.nome)}"></label>
+  <label id="mCantL" ${b?"":"hidden"}>Cantina o birrificio<input class="in" id="mCant" value="${esc(p.cantina||"")}" placeholder="facoltativo"></label>
   <label>Descrizione<input class="in" id="mDesc" value="${esc(p.desc)}" placeholder="facoltativa"></label>
-  <div class="two"><label>Sezione<select class="in" id="mCat">${CATS.map(c=>`<option ${c===p.cat?"selected":""}>${c}</option>`).join("")}</select></label><label>Prezzo (€)<input class="in" id="mPrezzo" type="number" min="0" step="0.1" value="${esc(p.prezzo??"")}"></label></div>
-  <div class="picks">${Object.entries(TAGS).map(([k,l])=>`<label class="pick"><input type="checkbox" data-mtag="${k}" ${p.tag.includes(k)?"checked":""}>${l}</label>`).join("")}</div>
-  <div class="picks"><label class="pick"><input type="checkbox" id="mConta" ${conta?"checked":""}>Conta le porzioni</label></div>
-  <div class="two" id="mQ" ${conta?"":"hidden"}><label>Porzioni a inizio giornata<input class="in" id="mIni" type="number" min="0" value="${esc(p.inizio??p.qta??10)}"></label><label>Porzioni rimaste ora<input class="in" id="mQta" type="number" min="0" value="${esc(p.qta??p.inizio??10)}"></label></div>
-  <p class="empty" style="padding:0;font-size:14px">Con ${SOGLIA} porzioni o meno il cliente legge «Ultime porzioni»; a zero, «Esaurito per oggi».</p></div>`,
+  <div class="two"><label>Sezione<select class="in" id="mCat">${[...CATS,...BEV].map(c=>`<option ${c===p.cat?"selected":""}>${c}</option>`).join("")}</select></label><label>Prezzo (€)<input class="in" id="mPrezzo" type="number" min="0" step="0.1" value="${esc(p.prezzo??"")}"></label></div>
+  <div class="picks" id="mTags" ${b?"hidden":""}>${Object.entries(TAGS).map(([k,l])=>`<label class="pick"><input type="checkbox" data-mtag="${k}" ${p.tag.includes(k)?"checked":""}>${l}</label>`).join("")}</div>
+  <div id="mAbb" ${b?"hidden":""}><p style="${tit}">Da bere con questo piatto</p><p class="empty" style="padding:0 0 8px;font-size:14px">Il cliente sceglie tra queste, oppure un'altra birra o bottiglia, oppure niente. La cucina e il bar ricevono piatto e bevanda nello stesso ordine.</p>
+   ${BEV.map(c=>{const l=bevs.filter(x=>x.cat===c);return l.length?`<p class="empty" style="padding:4px 0;font-size:12.5px;font-weight:600">${c}</p><div class="picks" style="margin-bottom:8px" aria-label="${c}">${l.map(x=>`<label class="pick"><input type="checkbox" data-mabb="${x.id}" ${sel.has(x.id)?"checked":""}>${esc(nomeB(x))}</label>`).join("")}</div>`:""}).join("")||'<p class="empty">Aggiungi prima birre e vini nella parte «Da bere».</p>'}</div>
+  <div class="picks"><label class="pick"><input type="checkbox" id="mConta" ${conta?"checked":""}><span id="mContaT">Conta le ${u.toLowerCase()}</span></label></div>
+  <div class="two" id="mQ" ${conta?"":"hidden"}><label><span><span class="mU">${u}</span> a inizio giornata</span><input class="in" id="mIni" type="number" min="0" value="${esc(p.inizio??p.qta??(b?6:10))}"></label><label><span><span class="mU">${u}</span> rimaste ora</span><input class="in" id="mQta" type="number" min="0" value="${esc(p.qta??p.inizio??(b?6:10))}"></label></div>
+  <p class="empty" style="padding:0;font-size:14px">Con ${SOGLIA} o meno il cliente legge «Ultime porzioni» (o «Ultime bottiglie»); a zero, «Esaurito per oggi».</p></div>`,
  `${nuovo?"":'<button class="btn ghost" type="button" data-act="mdel">Elimina</button>'}<span style="flex:1"></span><button class="btn ghost" value="x">Chiudi</button><button class="btn" type="button" data-act="msalva">Salva</button>`)}
 async function cartoncinoQR(tav){await fontPronti();const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),T=TINTE[0];
  fondo(x,W,H,T);marchio(x,W/2,150,58,T.ink);x.textAlign="center";x.fillStyle=T.ink;x.font=hand(150);x.fillText("Menu di oggi",W/2,320);
@@ -951,18 +1107,33 @@ async function cartoncinoQR(tav){await fontPronti();const W=1080,H=1350,c=docume
  if(tav){x.fillStyle=T.ink;x.font=hand(110);x.fillText("Tavolo "+tav,W/2,1195)}
  x.font=jos(26,600);x.fillStyle=T.soft;spaziato(x,"CORSO VITTORIO ALFIERI 357 · ASTI",W/2,H-60,2);return c}
 
+/* schermata ordini per cucina e bar (#ordini, si apre dalla sezione Menu) */
+function vOrdini(){
+ const os=(S.ordini||[]).filter(o=>o.giorno===TODAY).sort((a,b)=>a.creato-b.creato),nu=os.filter(o=>o.stato==="nuovo"),pr=os.filter(o=>o.stato==="in preparazione"),ch=os.filter(o=>o.stato==="servito"||o.stato==="rifiutato");
+ const finito=x=>x&&x.qta!=null&&x.qta<=0?'<small>finito</small>':"";
+ const riga=(r,o)=>{const p=pById(r.p),b=r.b?pById(r.b.p):null,bar=p&&isBev(p),w=o.stato==="nuovo";
+  return `<div class="orow"><div class="${bar?"b":"k"}" style="${bar?"padding-left:0":""}"><em>${bar?"Bar":"Cucina"}</em><span>${esc(r.n)}</span>${w?finito(p):""}</div>${r.b?`<div class="b"><em>Bar</em><span>${esc(r.b.n)}</span>${w?finito(b):""}</div>`:""}</div>`};
+ const card=o=>`<section class="card ocard ${o.stato==="nuovo"?"nuovo":""}"><div class="ohd"><b>Tavolo ${esc(o.tavolo)}</b><span>ore ${oraTs(o.creato)} · ${o.righe.length} ${o.righe.length===1?"voce":"voci"}</span></div>
+  ${o.righe.map(r=>riga(r,o)).join("")}${o.note?`<p class="onota">${esc(o.note)}</p>`:""}
+  <div class="fx">${o.stato==="nuovo"?`<button class="btn sm" type="button" data-oprendi="${esc(o.id)}">Prendi in carico</button><button class="btn ghost sm" type="button" data-orifiuta="${esc(o.id)}">Rifiuta</button>`:o.stato==="in preparazione"?`<button class="btn sm" type="button" data-oservito="${esc(o.id)}">Servito</button>`:`<span class="bdg ${o.stato==="servito"?"sal":"ros"}">${o.stato==="servito"?"Servito":"Rifiutato"}</span>`}</div></section>`;
+ return `<div class="page"><span class="bgword" aria-hidden="true">Ordini</span><div class="head"><h1>Ordini</h1><span class="sp"></span><span class="live"><i></i>Dai QR dei tavoli · in tempo reale</span></div>
+ <div class="ordtop"><a class="btn ghost sm" href="#menu">← Menu e disponibilità</a><span class="bdg ${nu.length?"warn":""}">${nu.length} ${nu.length===1?"nuovo":"nuovi"}</span><span class="bdg">${pr.length} in preparazione</span><span class="bdg">${ch.length} chiusi oggi</span></div>
+ <p class="empty" style="padding:10px 0 0">«Prendi in carico» scala da solo le porzioni dei piatti e le bottiglie scelte. Accanto a ogni piatto c'è la bevanda che deve uscire con lui.</p>
+ <div class="ocols"><div><h3>Nuovi</h3>${nu.map(card).join("")||'<p class="empty">Nessun ordine in attesa.</p>'}</div><div><h3>In preparazione</h3>${pr.map(card).join("")||'<p class="empty">Niente in preparazione.</p>'}</div><div><h3>Chiusi oggi</h3>${ch.slice(-8).reverse().map(card).join("")||'<p class="empty">Ancora nessuno.</p>'}</div></div></div>`}
+
 /* ---------- backend: Firebase (Auth + Firestore), solo con firebase-config.js ----------
-   Firestore: eventi/{id}, pren/{id}, rev/{id}, piatti/{id}, config/menu, config/loc, staff/{uid}
+   Firestore: eventi/{id}, pren/{id}, rev/{id}, piatti/{id} (anche birre e vini), ordini/{id}, config/menu, config/loc, staff/{uid}
    Ogni dispositivo tiene una copia locale (funziona anche senza rete) e riceve le modifiche degli altri in tempo reale.
    Le porzioni si scrivono come incremento (−1, +1): due camerieri che scalano lo stesso piatto non si sovrascrivono. */
 const FBU="https://www.gstatic.com/firebasejs/10.12.2/";
 const stabile=v=>v===null||typeof v!=="object"?JSON.stringify(v):Array.isArray(v)?"["+v.map(stabile).join(",")+"]":"{"+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+stabile(v[k])).join(",")+"}";
 const pulito=o=>JSON.parse(JSON.stringify(o));
-const LISTE={eventi:()=>S.eventi,pren:()=>S.pren,rev:()=>S.rev,piatti:()=>S.menu.piatti};
+const LISTE={eventi:()=>S.eventi,pren:()=>S.pren,rev:()=>S.rev,piatti:()=>S.menu.piatti,ordini:()=>S.ordini};
 function schermo(t,sotto,html){$("#nav").innerHTML="";$("#view").innerHTML=`<div class="page" style="max-width:460px"><h1>${esc(t)}</h1>${sotto?`<p style="color:var(--dim)">${esc(sotto)}</p>`:""}${html||""}</div>`}
 function docsDaS(){const d={};
  S.eventi.forEach(e=>d["eventi/"+e.id]=e);S.pren.forEach(p=>d["pren/"+p.id]=p);S.rev.forEach(r=>d["rev/"+r.id]=r);
  S.menu.piatti.forEach((p,i)=>d["piatti/"+p.id]={...p,ord:i});
+ if(!CLIENTE)S.ordini.forEach(o=>d["ordini/"+o.id]=o);
  d["config/menu"]={fonte:S.menu.fonte||"",data:S.menu.data||"",agg:S.menu.agg||nowTs()};
  if(S.loc)d["config/loc"]=encLoc(S.loc);return d}
 const encSett=a=>a.map(f=>f.join(",")),decSett=a=>a.map(x=>x?x.split(","):[]);
@@ -1012,9 +1183,9 @@ async function avviaCloud(){
   if(n)b.commit().catch(e=>toast("Modifica non salvata: "+motivo(e)))}
  /* prima volta: database vuoto → orari veri e menu del sito, senza porzioni (le decide lo staff) e senza dati di esempio */
  function primoAvvio(){const base=demo();S.loc={...base.loc,pub:null,mod:null};S.menu=demoMenu();S.menu.data="";S.menu.piatti.forEach(p=>{p.qta=null;p.inizio=null});
-  S.eventi=base.eventi.filter(e=>e.fonte==="instagram");S.pren=[];S.rev=[];scrivi()}
+  S.eventi=base.eventi.filter(e=>e.fonte==="instagram");S.pren=[];S.rev=[];S.ordini=[];scrivi()}
  function ascolta(cosa,staff){const arrivati=new Set(),dalServer=new Set();
-  const fatto=(k,snap)=>{arrivati.add(k);if(!snap.metadata.fromCache)dalServer.add(k);
+  const fatto=(k,snap)=>{arrivati.add(k);if(!snap.metadata.fromCache)dalServer.add(k);if(k==="ordini")avvisaOrdini();
    if(C.pronto){ridisegna();return}
    if(arrivati.size<cosa.length)return;
    if(!remoto["config/menu"]){if(!dalServer.has("menu"))return;
@@ -1024,12 +1195,18 @@ async function avviaCloud(){
   const err=e=>{console.error(e);if(!C.pronto)schermo("Non riesco a leggere i dati",motivo(e))};
   cosa.forEach(k=>{
    if(k==="menu"||k==="loc"){stop.push(F.onSnapshot(F.doc(db,"config",k),{includeMetadataChanges:true},s=>{applicaDoc(s);fatto(k,s)},err));return}
-   const q=staff||k!=="eventi"?F.collection(db,k):F.query(F.collection(db,"eventi"),F.where("pub","!=",null));
+   const q=k==="ordini"?F.query(F.collection(db,"ordini"),F.where("giorno","==",TODAY)):staff||k!=="eventi"?F.collection(db,k):F.query(F.collection(db,"eventi"),F.where("pub","!=",null));
    stop.push(F.onSnapshot(q,{includeMetadataChanges:true},s=>{applica(k,s);fatto(k,s)},err))})}
  /* stato della rete: se cade si continua a lavorare, le modifiche partono al ritorno */
  addEventListener("offline",()=>toast("Senza connessione: puoi continuare, le modifiche partono appena torna la rete"));
  addEventListener("online",()=>toast("Connessione tornata"));
- if(CLIENTE){ascolta(["menu","loc","piatti","eventi"],false);return}
+ if(CLIENTE){
+  /* ordine dal tavolo: il cliente crea il documento (le regole controllano forma e stato «nuovo») e ne segue solo lo stato */
+  const seguiti=new Set();
+  C.invia=o=>Promise.race([F.setDoc(F.doc(db,"ordini",o.id),o),new Promise((_,ko)=>setTimeout(()=>ko({code:"lento"}),12000))]);
+  C.segui=id=>{if(seguiti.has(id))return;seguiti.add(id);stop.push(F.onSnapshot(F.doc(db,"ordini",id),s=>{UI.statiOrd[id]=s.exists()?s.data():null;ridisegna()},e=>console.error("ordine",e)))};
+  mieiOrdini().forEach(o=>C.segui(o.id));
+  ascolta(["menu","loc","piatti","eventi"],false);return}
  $(".concept").textContent="Gestionale · accesso staff";
  const auth=Au.getAuth(app);auth.languageCode="it";if(EMU)Au.connectAuthEmulator(auth,"http://127.0.0.1:"+(EMU.auth||9099),{disableWarnings:true});
  C.esci=async()=>{stop.forEach(f=>f());try{await Au.signOut(auth);await F.terminate(db);await F.clearIndexedDbPersistence(db)}catch(e){}location.reload()};
@@ -1053,7 +1230,7 @@ async function avviaCloud(){
   if(!st){console.error("lettura staff",errore);schermo("Non riesco a collegarmi",motivo(errore)+". Controlla la connessione e ricarica la pagina.");return}
   if(!st.exists()){await Au.signOut(auth);login("Questo account non è abilitato al gestionale: scrivi a Piri AI Studio");return}
   $(".concept").textContent=`${st.data().nome||u.email} · dati in tempo reale`;
-  ascolta(["menu","loc","eventi","pren","rev","piatti"],true)});
+  ascolta(["menu","loc","eventi","pren","rev","piatti","ordini"],true)});
 }
 
 /* ---------- render ---------- */
@@ -1062,7 +1239,7 @@ function render(){
  if(FBC&&!CLOUD?.pronto)return;
  if(CLIENTE){const prima=UI.cliSnap;$("#view").innerHTML=vCliente(false);const snap={};
   M().piatti.forEach(p=>{snap[p.id]=avTxt(p)+p.oggi;if(prima&&prima[p.id]!==snap[p.id])document.querySelector(`[data-cp="${p.id}"]`)?.classList.add("flash")});UI.cliSnap=snap;return}
- const v=view();$("#view").innerHTML={calendario:vCal,menu:vMenu,tavoli:vTavoli,orari:vOrari,recensioni:vRec}[v]();
+ const v=view();$("#view").innerHTML={calendario:vCal,menu:vMenu,ordini:vOrdini,tavoli:vTavoli,orari:vOrari,recensioni:vRec}[v]();
  document.documentElement.style.setProperty("--toph",($(".top")?.offsetHeight||64)+"px");nav();
  if(v==="calendario"){clearTimeout(thT);thT=setTimeout(async()=>{for(const im of document.querySelectorAll("[data-evthumb]")){const e=evById(im.dataset.evthumb);if(e)im.src=(await graficaEvento(e,"post")).toDataURL("image/jpeg",.7)}},60)}
  if(v==="orari")aggiornaOrari();
@@ -1083,7 +1260,19 @@ document.addEventListener("click",e=>{
  if(d.mq){const p=pById(d.mq);if(!p||p.qta==null)return;p.qta=Math.max(0,p.qta+(+d.d));modMenu();render();document.querySelector(`[data-mq="${d.mq}"][data-d="${d.d}"]`)?.focus();if(p.qta===0)toast(`${p.nome}: esaurito, ai tavoli si vede subito`);return}
  if(d.mzero){const p=pById(d.mzero);if(!p)return;const prima=p.qta;p.qta=0;modMenu();render();toast(`${p.nome}: esaurito per oggi`,"Annulla",()=>{p.qta=prima;modMenu();render()});return}
  if(d.medit){const p=pById(d.medit);if(p)openPiatto(p);return}
- if(d.mnew){openPiatto({id:uid(),cat:d.mnew,nome:"",prezzo:null,desc:"",qta:10,inizio:10,tag:[],oggi:true},true);setTimeout(()=>$("#mNome")?.focus(),50);return}
+ if(d.mnew){openPiatto(BEV.includes(d.mnew)?{id:uid(),cat:d.mnew,nome:"",cantina:"",prezzo:null,desc:"",qta:6,inizio:6,tag:[],oggi:true}:{id:uid(),cat:d.mnew,nome:"",prezzo:null,desc:"",qta:10,inizio:10,tag:[],oggi:true,abbina:[]},true);setTimeout(()=>$("#mNome")?.focus(),50);return}
+ /* ordini: cucina e bar */
+ const ordine=id=>(S.ordini||[]).find(o=>o.id===id);
+ if(d.oprendi){const o=ordine(d.oprendi);if(!o||o.stato!=="nuovo")return;const scalati=[];
+  o.righe.forEach(r=>[r.p,r.b&&r.b.p].forEach(id=>{const p=id&&pById(id);if(p&&p.qta!=null&&p.qta>0){p.qta--;scalati.push(p)}}));
+  o.stato="in preparazione";o.presa=nowTs();modMenu();render();
+  toast(`Tavolo ${o.tavolo}: in preparazione${scalati.length?" · porzioni e bottiglie scalate":""}`,"Annulla",()=>{scalati.forEach(p=>p.qta++);o.stato="nuovo";delete o.presa;modMenu();render()});return}
+ if(d.orifiuta){const o=ordine(d.orifiuta);if(!o)return;o.stato="rifiutato";save();render();toast(`Tavolo ${o.tavolo}: ordine rifiutato, il cliente lo vede sul telefono`,"Annulla",()=>{o.stato="nuovo";save();render()});return}
+ if(d.oservito){const o=ordine(d.oservito);if(!o)return;o.stato="servito";o.servito=nowTs();save();render();toast(`Tavolo ${o.tavolo}: servito`,"Annulla",()=>{o.stato="in preparazione";delete o.servito;save();render()});return}
+ /* cliente: ordine dal tavolo */
+ if(d.cadd){apriScelta(pById(d.cadd));return}
+ if(d.cord){apriOrdine();return}
+ if(d.ctogli!=null){UI.cNote=$("#cNote")?.value||"";UI.cTav=$("#cTav")?.value||UI.cTav;UI.cart.splice(+d.ctogli,1);salvaCart();if(UI.cart.length)apriOrdine();else{$("#dlg").close();render()}return}
  if(d.giorno){UI.giorno=d.giorno;UI.tmese=d.giorno.slice(0,7);render();return}
  if(d.tm){const[y,m]=UI.tmese.split("-").map(Number),n=new Date(Date.UTC(y,m-1+(+d.tm),1));UI.tmese=`${n.getUTCFullYear()}-${pad(n.getUTCMonth()+1)}`;render();return}
  if(d.turno){UI.turno=d.turno;render();return}
@@ -1129,11 +1318,14 @@ document.addEventListener("click",e=>{
   case"opost":case"ostory":{const k=d.act==="opost"?"post":"storia";if(UI.oc)scarica(UI.oc[k],`Caffetteria Mazzetti orari ${k}.png`);return}
   case"omock":return mockOrari();
   case"mgiorno":{const keep=JSON.stringify(M());M().piatti.forEach(p=>{if(p.qta!=null&&p.inizio!=null)p.qta=p.inizio});M().data=TODAY;modMenu();render();toast("Menu di oggi pronto: porzioni ripartite","Annulla",()=>{S.menu=JSON.parse(keep);save();render()});return}
+  case"cagg":{const v=document.querySelector("[name=cb]:checked")?.value??"";aggiungi(UI.scelta,v==="altro"?$("#cAltro").value:v);return}
+  case"cinvia":inviaOrdine();return;
   case"mqr":cartoncinoQR(UI.qrTav).then(c=>scarica(c,`Caffetteria Mazzetti QR menu${UI.qrTav?" tavolo "+UI.qrTav:""}.png`));return;
   case"msalva":{const p=UI.piatto;if(!p)return;const nome=$("#mNome").value.trim();if(!nome){toast("Scrivi il nome del piatto");return}
    const conta=$("#mConta").checked,num=id=>{const v=$("#"+id).value;return v===""?null:Math.max(0,+v)};
    Object.assign(p,{nome,desc:$("#mDesc").value.trim(),cat:$("#mCat").value,prezzo:num("mPrezzo"),tag:[...document.querySelectorAll("[data-mtag]:checked")].map(x=>x.dataset.mtag),qta:conta?Math.round(num("mQta")??0):null,inizio:conta?num("mIni"):null});
-   if(UI.piattoNuovo)M().piatti.push(p);modMenu();UI.piatto=null;$("#dlg").close();render();toast(`${p.nome}: salvato, già sul menu dei tavoli`);return}
+   if(isBev(p)){p.cantina=$("#mCant").value.trim();p.tag=[];delete p.abbina}else{delete p.cantina;p.abbina=[...document.querySelectorAll("[data-mabb]:checked")].map(x=>x.dataset.mabb)}
+   if(UI.piattoNuovo)M().piatti.push(p);modMenu();UI.piatto=null;$("#dlg").close();render();toast(`${nomeB(p)}: salvato, già sul menu dei tavoli`);return}
   case"mdel":{const p=UI.piatto;if(!p)return;const i=M().piatti.indexOf(p);if(i<0)return;M().piatti.splice(i,1);modMenu();UI.piatto=null;$("#dlg").close();render();toast(`${p.nome}: eliminato`,"Annulla",()=>{M().piatti.splice(i,0,p);modMenu();render()});return}
  }
 });
@@ -1148,6 +1340,8 @@ document.addEventListener("change",e=>{const t=e.target,d=t.dataset,Lc=L();
  if(d.mn){const p=pById(d.mn);if(p){p.qta=Math.max(0,Math.round(+t.value||0));modMenu();render()}return}
  if(d.qrtav){UI.qrTav=t.value;render();return}
  if(t.id==="mConta"){$("#mQ").hidden=!t.checked;return}
+ if(t.id==="mCat"){const b=BEV.includes(t.value),u=b?"Bottiglie":"Porzioni";$("#mCantL").hidden=!b;$("#mTags").hidden=b;$("#mAbb").hidden=b;document.querySelectorAll(".mU").forEach(x=>x.textContent=u);$("#mContaT").textContent="Conta le "+u.toLowerCase();return}
+ if(t.id==="cAltro"){const r=document.querySelector('[name=cb][value=altro]');if(r)r.checked=true;return}
  if(d.ecan){const ev=evById(UI.ev);if(!ev)return;ev.canali=CANALI.map(c=>c[0]).filter(k=>k===d.ecan?t.checked:ev.canali.includes(k));save();return}
  if(d.ef==="data"||d.ef==="tipo")return;
  if(d.aperto){Lc.sett[+d.g]=t.checked?["08:30-00:00"]:[];modOr();return}
@@ -1167,6 +1361,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$(".mockov")){e.sto
 if(CLIENTE){document.body.classList.add("cliente");document.title="Menu di oggi · Caffetteria Mazzetti";
  if(!FBC)addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);if(n&&n.menu){S=n;render()}}catch(x){}});
  setInterval(()=>{if(S.loc)render()},60000)}
+/* demo, gestionale: gli ordini fatti dalla pagina clienti (altra scheda dello stesso browser) arrivano qui */
+if(!FBC&&!CLIENTE){avvisaOrdini();addEventListener("storage",e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);if(n&&Array.isArray(n.ordini)&&JSON.stringify(n.ordini)!==JSON.stringify(S.ordini)){S.ordini=n.ordini;avvisaOrdini();if(!$("#dlg").open)render()}}catch(x){}})}
 if(FBC)avviaCloud().catch(e=>{console.error(e);schermo("Non riesco a collegarmi","Controlla la connessione e ricarica la pagina.")});
 else render();
 }

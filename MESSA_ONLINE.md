@@ -20,13 +20,17 @@ Cosa vedono le persone:
 - **Staff**: apre `https://<indirizzo>/`, entra una volta con email e password e resta collegato su quel telefono o tablet. Conviene aggiungere la pagina alla schermata Home.
 - **Senza rete**: si continua a lavorare e le modifiche partono appena torna la connessione.
 - **Più persone insieme**: se due camerieri scalano lo stesso piatto nello stesso momento, le porzioni tolte si sommano invece di sovrascriversi.
-- **Clienti**: inquadrano il QR (`https://<indirizzo>/menu?tavolo=5`) e vedono il menu senza account e senza installare niente. Possono solo leggere.
+- **Clienti**: inquadrano il QR (`https://<indirizzo>/menu?tavolo=5`) e vedono il menu senza account e senza installare niente. Possono leggere e, quando il locale è aperto, mandare un ordine dal tavolo.
+- **Cucina e bar**: un tablet con il gestionale aperto su `https://<indirizzo>/#ordini` riceve gli ordini in tempo reale, con la bevanda accanto a ogni piatto.
 
 Le regole di sicurezza sono in `firestore.rules`:
 
 - solo gli account registrati nella raccolta `staff` possono modificare;
 - prenotazioni e recensioni non sono mai pubbliche;
-- degli eventi, i clienti vedono solo quelli già condivisi.
+- degli eventi, i clienti vedono solo quelli già condivisi;
+- un cliente può solo **creare** un ordine nuovo e ben fatto (tavolo da 1 a 12, da 1 a 30 righe, note fino a 300 caratteri, nessun campo in più) e rileggere il proprio, di cui conosce l'id casuale. Non vede gli ordini degli altri e non può cambiarne lo stato.
+
+Gli ordini sono una scrittura pubblica: chi ha l'indirizzo potrebbe mandarne di falsi. Lo staff li vede e li può rifiutare, e il tavolo deve esistere. Se diventasse un problema, il passo successivo è Firebase App Check (gratuito), che accetta solo richieste dalla pagina vera.
 
 ## Una volta sola, per il locale (circa 20 minuti)
 
@@ -53,9 +57,10 @@ Le regole di sicurezza sono in `firestore.rules`:
 7. **Primo accesso.** Al primo accesso di qualcuno dello staff, il database vuoto si prepara da solo:
    - orari veri;
    - piatti e prezzi del menu del sito, senza porzioni (si decidono dalla sezione Menu);
+   - birre e vini della carta del sito con gli abbinamenti di esempio, senza bottiglie contate;
    - la cena letteraria con Orso Tosco.
 
-   Gli eventi, le prenotazioni e le recensioni di esempio **non** vengono copiati.
+   Gli eventi, le prenotazioni, le recensioni e gli ordini di esempio **non** vengono copiati.
 8. **Indirizzo (facoltativo).** In Hosting, alla voce «Aggiungi dominio personalizzato», collega per esempio `gestionale.caffetteriamazzetti.it`. Il certificato è gratuito.
 9. **QR.** Dalla sezione Menu scarica i cartoncini, solo dopo il passo 8 se colleghi un dominio: il QR contiene l'indirizzo della pagina.
 

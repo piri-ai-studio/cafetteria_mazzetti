@@ -1,7 +1,7 @@
 rules_version = '2';
 // Chi può fare cosa sul database del gestionale.
 // Staff = account creato da noi in Authentication + documento staff/{uid} creato a mano dalla console.
-// Clienti (pagina /menu dal QR): senza account, possono solo LEGGERE piatti, menu, orari ed eventi pubblicati.
+// Clienti (pagina /menu dal QR): senza account, LEGGONO piatti, menu, orari ed eventi pubblicati e possono solo CREARE un ordine dal tavolo.
 service cloud.firestore {
   match /databases/{database}/documents {
     function staff() {
@@ -36,6 +36,26 @@ service cloud.firestore {
     }
     match /rev/{id} {
       allow read, write: if staff();
+    }
+
+    // ordini dal tavolo: il cliente (senza account) può solo CREARE un ordine nuovo, ben formato,
+    // e rileggere quello che ha fatto (conosce l'id, casuale). Elenco, cambi di stato e cancellazioni: solo staff.
+    match /ordini/{id} {
+      allow get: if true;
+      allow list, update, delete: if staff();
+      allow create: if staff() || ordineValido(id);
+    }
+    function ordineValido(id) {
+      let o = request.resource.data;
+      return o.keys().hasOnly(['id', 'tavolo', 'righe', 'note', 'stato', 'creato', 'giorno'])
+        && o.keys().hasAll(['id', 'tavolo', 'righe', 'note', 'stato', 'creato', 'giorno'])
+        && o.id == id && id.size() >= 16 && id.size() <= 40
+        && o.stato == 'nuovo'
+        && o.tavolo is string && o.tavolo.matches('^([1-9]|1[0-2])$')
+        && o.righe is list && o.righe.size() >= 1 && o.righe.size() <= 30
+        && o.note is string && o.note.size() <= 300
+        && o.creato is int
+        && o.giorno is string && o.giorno.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
     }
 
     // elenco dello staff: ognuno legge solo il proprio, nessuno lo modifica dall'app
