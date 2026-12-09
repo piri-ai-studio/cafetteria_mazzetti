@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#fbfaf7">
 <meta name="robots" content="noindex, nofollow">
 <title>Caffetteria Mazzetti - Gestionale (prima versione)</title>
@@ -20,6 +20,10 @@
 --hand:"Amatic SC","Segoe Print","Bradley Hand",cursive;--text:"Josefin Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
 --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--ease:cubic-bezier(.2,.8,.2,1);--navh:68px}
 *{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+/* numeri: Amatic SC li disegna troppo sottili, quindi le cifre passano a Josefin Sans */
+.n0{font-family:var(--text);font-weight:600;font-size:.72em;letter-spacing:0}
+@media (max-width:480px){.tabs a{font-size:17px;letter-spacing:0}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 h1,h2,h3{font-family:var(--hand);font-weight:700;line-height:1;margin:0;letter-spacing:.02em}
@@ -1368,6 +1372,15 @@ if(!FBC&&!CLIENTE){avvisaOrdini();addEventListener("storage",e=>{if(e.key!==KEY|
 if(FBC)avviaCloud().catch(e=>{console.error(e);schermo("Non riesco a collegarmi","Controlla la connessione e ricarica la pagina.")});
 else render();
 }
+
+/* cifre leggibili dentro i testi in Amatic SC: avvolge i numeri in <span class="n0"> */
+{const salta='.n0,script,style,textarea,option,select,input,svg,canvas';let lav=false;
+ function numeri(){if(lav)return;lav=true;const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return /\d/.test(n.nodeValue)&&p&&!p.closest(salta)&&/Amatic/i.test(getComputedStyle(p).fontFamily)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+  const nodi=[];while(w.nextNode())nodi.push(w.currentNode);
+  nodi.forEach(n=>{const f=document.createDocumentFragment();n.nodeValue.split(/(\d+(?:[:.,]\d+)*)/).forEach((t,i)=>{if(!t)return;if(i%2){const s=document.createElement("span");s.className="n0";s.textContent=t;f.appendChild(s)}else f.appendChild(document.createTextNode(t))});n.replaceWith(f)});
+  lav=false}
+ let rq=0;new MutationObserver(()=>{if(lav||rq)return;rq=requestAnimationFrame(()=>{rq=0;numeri()})}).observe(document.body,{childList:true,subtree:true,characterData:true});
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(numeri);numeri();}
 </script>
 </body>
 </html>
