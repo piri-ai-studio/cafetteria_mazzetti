@@ -288,6 +288,30 @@ dialog::backdrop{background:rgba(28,28,28,.45);backdrop-filter:blur(3px);-webkit
 @media (max-width:980px){.qgrid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:520px){.scena{height:540px}.tent{width:150px;height:220px;left:5%;top:calc(64% - 210px)}.tent img{width:104px;height:104px}.mano{transform:var(--t,translate(0,0) rotate(6deg) scale(.86));transform-origin:bottom right}}
 @media (prefers-reduced-motion:reduce){.mano,.app,.cam img{transition:none}.scena.scan .cam .linea{animation:none}.scena.flash .lampo{animation:none}}
+/* ---------- calendario: prima gli eventi ---------- */
+.evlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.evr{display:grid;grid-template-rows:auto 1fr;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;cursor:pointer;text-align:left;padding:0;color:var(--ink)}
+.evr:hover{box-shadow:0 10px 26px rgba(28,28,28,.08)}
+.evr img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#f4f1eb}
+.evr .ei{display:grid;gap:5px;align-content:start;justify-items:start;padding:12px 14px 14px}
+.evr .qd{font:600 11.5px/1 var(--text);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.evr .qd.vicino{color:var(--ros)}
+.evr b{font:700 30px/1 var(--hand)}
+.evr .em{font-size:13px;color:var(--dim)}
+@media (max-width:900px){.evlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.evlist{grid-template-columns:minmax(0,1fr)}.evr{grid-template-columns:120px minmax(0,1fr);grid-template-rows:none}.evr img{height:100%;aspect-ratio:auto}}
+/* ---------- menu ---------- */
+.msez{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 28px}
+@media (max-width:900px){.msez{grid-template-columns:minmax(0,1fr)}}
+.mbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}.mbar .sp{flex:1}
+.tsel{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}.tsel .in{width:auto;min-height:44px}
+.mpub{color:var(--dim);font-size:13px;margin:10px 0 0}
+.qov{position:fixed;inset:0;z-index:97;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:16px max(3vw,14px) 20px;background:var(--bg);animation:fadein .35s ease}
+@keyframes fadein{from{opacity:0}}
+.qhd{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:760px;width:100%;margin:0 auto}
+.qst{font:700 30px/1.05 var(--hand)}
+.qov .scena{height:100%;max-height:720px;width:100%;max-width:760px;margin:0 auto}
+.qft{display:flex;justify-content:center;min-height:44px}
 /* ===== COMPONENTE: pubblica-ovunque · CSS =====
    Colori propri dell'overlay: cambia --po-* per il brand */
 .sendov{--po-bg:#14201b;--po-ink:#f4ede3;--po-acc:#c9a46a;--po-ok:#a3cc95;
@@ -1737,9 +1761,9 @@ function oraValida(){const err=[];const chk=(f,n)=>f.forEach(x=>{const[a,b]=x.sp
 const daPubblicare=()=>L().mod&&(!L().pub||L().mod>L().pub.quando);
 
 /* ---------- icone ---------- */
-const IC={qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',calendario:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',orari:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',tavoli:'<circle cx="12" cy="12" r="4.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21"/>',recensioni:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'};
-const VIEWS=[["calendario","Calendario"],["tavoli","Tavoli"],["qr","QR code"],["orari","Orari"],["recensioni","Recensioni"]];
-const view=()=>{const v=location.hash.slice(1);return VIEWS.some(x=>x[0]===v)?v:"calendario"};
+const IC={menu:'<path d="M6 3.5h12v17H6z"/><path d="M9 8h6M9 11.5h6M9 15h4"/>',qr:'<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',calendario:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',orari:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',tavoli:'<circle cx="12" cy="12" r="4.5"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21"/>',recensioni:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'};
+const VIEWS=[["menu","Menu"],["calendario","Calendario"],["orari","Orari"],["recensioni","Recensioni"],["tavoli","Tavoli"]];
+const view=()=>{const v=location.hash.slice(1);return VIEWS.some(x=>x[0]===v)?v:VIEWS[0][0]};
 function nav(){const cnt={tavoli:S.pren.filter(p=>p.stato==="richiesta").length,calendario:S.eventi.filter(e=>e.data>=TODAY&&statoEv(e)!=="pub").length,orari:daPubblicare()?1:0,recensioni:S.rev.filter(r=>!r.risposta).length};
  $("#nav").innerHTML=VIEWS.map(([k,l])=>`<a href="#${k}" ${k===view()?'aria-current="page"':""}><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg><span>${l}</span>${cnt[k]?`<span class="n">${cnt[k]}</span>`:""}</a>`).join("")}
 
@@ -1756,17 +1780,32 @@ function qrCanvas(testo,px){const q=new QRGen(-1,QRGen.L.M);q.addData(testo);q.m
 const MANO=`<svg viewBox="0 0 230 250" aria-hidden="true"><path class="palmo" d="M38 120c-10 34-12 78 2 112l6 40h120l8-52c10-30 14-62 8-92z" fill="#e8c9ad" stroke="#1c1c1c" stroke-width="2.5"/><path d="M170 96c22 6 34 22 30 44-4 18-18 28-34 30" fill="#e8c9ad" stroke="#1c1c1c" stroke-width="2.5"/><g fill="#e8c9ad" stroke="#1c1c1c" stroke-width="2.5"><rect x="10" y="88" width="40" height="22" rx="11"/><rect x="6" y="116" width="42" height="22" rx="11"/><rect x="10" y="144" width="40" height="22" rx="11"/><rect x="18" y="172" width="34" height="20" rx="10"/></g><path d="M196 118c10-4 18 2 18 12s-8 16-18 14" fill="#e8c9ad" stroke="#1c1c1c" stroke-width="2.5"/></svg>`;
 function appMenu(t){const a=aperto();return `<div class="lg">CAFFETTERIA${dotsH}MAZZETTI</div><div class="tv">Tavolo ${esc(t)}</div><div class="st"><b class="${a.ok?"":"ko"}">${esc(a.t)}</b></div>
  ${S.menu.map(sz=>`<h4>${esc(sz.nome)}</h4>${sz.piatti.filter(p=>p.n.trim()).map(p=>`<div class="pi ${p.on?"":"off"}" data-pv="${p.id}"><span>${esc(p.n)}</span><span>${p.on?euro(+p.p||0):"esaurito"}</span></div>`).join("")}`).join("")}`}
-function vQR(){
- const t=UI.qtav||(UI.qtav="5");
- return `<div class="page"><h1>QR code</h1>
- <div class="qgrid"><div><div class="scena ${UI.qstato||""}" id="scena">
+function scenaHTML(t){return `<div class="scena" id="scena">
   <div class="tent"><span class="lg">CAFFETTERIA${dotsH}MAZZETTI</span><img id="qrImg" alt="QR code del tavolo ${esc(t)}"><b>Tavolo ${esc(t)}</b><small>Inquadra per il menu</small></div>
-  <div class="mano" id="mano"><div class="phone"><div class="schermo"><div class="cam"><img id="camImg" alt=""><span class="br"><i></i><i></i><i></i><i></i></span><span class="linea"></span><span class="hint">Fotocamera</span></div><div class="lampo"></div><div class="app" id="app">${appMenu(t)}</div></div></div>${MANO}</div>
-  <button class="btn big go" type="button" data-act="scan">${UI.qstato==="open"?"Ricomincia":"Scannerizza il QR code"}</button></div>
-  <div class="actions"><div class="tavq" role="group" aria-label="Tavolo">${TAVOLI.map(x=>`<button class="chip" type="button" data-qtav="${x.n}" aria-pressed="${x.n===t}">${x.n}</button>`).join("")}</div><button class="btn ghost sm" type="button" data-act="qcart">Scarica il cartoncino</button></div></div>
- <section class="card qmenu"><h3 style="margin-top:0">Menu</h3>${S.menu.map(sz=>`<h3>${esc(sz.nome)}</h3>${sz.piatti.map(p=>`<div class="row ${p.on?"":"off"}"><input type="checkbox" class="on" data-qon="${p.id}" ${p.on?"checked":""} aria-label="Disponibile oggi"><input class="in nm" data-qn="${p.id}" value="${esc(p.n)}" aria-label="Piatto"><input class="in" type="number" min="0" step="0.5" data-qp="${p.id}" value="${esc(p.p)}" aria-label="Prezzo"><button class="x" type="button" data-qdel="${p.id}" aria-label="Togli">×</button></div>`).join("")}<button class="btn ghost sm" type="button" data-qadd="${sz.id}" style="margin-top:6px">+ Piatto</button>`).join("")}
-  <p style="margin:16px 0 0"><button class="link" type="button" data-act="qreset">Ripristina il menu del sito</button></p></section></div></div>`;
+  <div class="mano" id="mano"><div class="phone"><div class="schermo"><div class="cam"><img id="camImg" alt=""><span class="br"><i></i><i></i><i></i><i></i></span><span class="linea"></span><span class="hint">Fotocamera</span></div><div class="lampo"></div><div class="app" id="app">${appMenu(t)}</div></div></div>${MANO}</div></div>`}
+function vMenu(){
+ const t=UI.qtav||(UI.qtav="5");
+ return `<div class="page"><h1>Menu</h1>
+ <section class="card qmenu"><div class="msez">${S.menu.map(sz=>`<div><h3>${esc(sz.nome)}</h3>${sz.piatti.map(p=>`<div class="row ${p.on?"":"off"}"><input type="checkbox" class="on" data-qon="${p.id}" ${p.on?"checked":""} aria-label="Disponibile oggi"><input class="in nm" data-qn="${p.id}" value="${esc(p.n)}" aria-label="Piatto"><input class="in" type="number" min="0" step="0.5" data-qp="${p.id}" value="${esc(p.p)}" aria-label="Prezzo"><button class="x" type="button" data-qdel="${p.id}" aria-label="Togli">×</button></div>`).join("")}<button class="btn ghost sm" type="button" data-qadd="${sz.id}" style="margin-top:6px">+ Piatto</button></div>`).join("")}</div>
+  <p style="margin:16px 0 0"><button class="link" type="button" data-act="qreset">Ripristina il menu del sito</button></p></section>
+ <div class="mbar"><button class="btn big" type="button" data-act="mpdf">Scarica PDF</button><button class="btn big sal" type="button" data-act="mqr">Manda al QR code</button><span class="sp"></span>
+  <label class="tsel">Tavolo <select class="in" data-qsel="1">${TAVOLI.map(x=>`<option ${x.n===t?"selected":""}>${x.n}</option>`).join("")}</select></label><button class="btn ghost" type="button" data-act="qcart">Cartoncino QR</button></div>
+ ${S.menuPub?`<p class="mpub">Sul QR dal ${fmtTs(S.menuPub)}${S.menuMod&&S.menuMod>S.menuPub?" · ci sono modifiche da mandare":""}</p>`:""}</div>`;
 }
+async function menuCanvas(){await fontPronti();const W=1240,H=1754,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d"),M=110;
+ x.fillStyle="#fbfaf7";x.fillRect(0,0,W,H);marchio(x,W/2,150,60,"#1c1c1c");x.textAlign="center";x.fillStyle="#1c1c1c";x.font=hand(170);x.fillText("Menu",W/2,330);
+ const sez=S.menu.map(z=>({n:z.nome,p:z.piatti.filter(p=>p.on&&p.n.trim())})).filter(z=>z.p.length);
+ const giro=(k,draw)=>{let y=400;sez.forEach(z=>{const hs=Math.round(78*k);if(draw){x.textAlign="left";x.fillStyle="#ba8286";x.font=hand(hs);x.fillText(z.n,M,y+hs*.8);x.strokeStyle="#e6e1d9";x.lineWidth=2;x.beginPath();x.moveTo(M,y+hs+4);x.lineTo(W-M,y+hs+4);x.stroke()}y+=hs+22*k;
+  z.p.forEach(p=>{const fs=Math.round(30*k);x.font=jos(fs,600);const pr=euro(+p.p||0),pw=x.measureText(pr).width;x.font=jos(fs,400);const r=aCapo(x,p.n,W-2*M-pw-50);if(draw){x.fillStyle="#1c1c1c";x.textAlign="left";r.forEach((t,i)=>x.fillText(t,M,y+fs+i*fs*1.25));x.textAlign="right";x.font=jos(fs,600);x.fillText(pr,W-M,y+fs+(r.length-1)*fs*1.25)}y+=r.length*fs*1.25+14*k});y+=26*k});return y};
+ let k=1.25;while(k>.55&&giro(k,false)>H-200)k-=.03;giro(k,true);
+ x.textAlign="center";x.font=jos(24,600);x.fillStyle="#6b6762";spaziato(x,`CORSO VITTORIO ALFIERI 357 · ASTI · ${LOCALE.tel} · ${LOCALE.ig.toUpperCase()}`,W/2,H-90,2);return c}
+function pdfDaCanvas(c,wmm,hmm){
+ const jpg=atob(c.toDataURL("image/jpeg",.93).split(",")[1]),pt=v=>(v/25.4*72).toFixed(2),W=pt(wmm),H=pt(hmm),cont=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+ const objs=["<< /Type /Catalog /Pages 2 0 R >>","<< /Type /Pages /Kids [3 0 R] /Count 1 >>",`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`,
+  `<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n${jpg}\nendstream`,`<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`];
+ let out="%PDF-1.4\n%\xE2\xE3\xCF\xD3\n";const off=[];objs.forEach((o,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+ const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+ const b=new Uint8Array(out.length);for(let i=0;i<out.length;i++)b[i]=out.charCodeAt(i)&255;return new Blob([b],{type:"application/pdf"})}
 async function cartoncino(t){await fontPronti();const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.fillStyle="#fbfaf7";x.fillRect(0,0,W,H);
  marchio(x,W/2,150,58,"#1c1c1c");x.textAlign="center";x.fillStyle="#1c1c1c";x.font=hand(150);x.fillText("Il menu",W/2,330);
  const q=qrCanvas(menuUrl(t),560);x.imageSmoothingEnabled=false;x.drawImage(q,(W-560)/2,390,560,560);
@@ -1839,12 +1878,12 @@ function vCal(){
   cells+=`<div class="d ${d.slice(5,7)!==pad(m)?"out":""} ${d===TODAY?"today":""}" data-day="${d}"><div class="num"><span>${+d.slice(8)}</span><button class="add" type="button" data-nuovo="${d}" aria-label="Nuovo evento il ${dataLunga(d)}">+</button></div>
   ${sp?`<span class="ev spec">${sp.chiuso?"Chiuso":fTxt(sp.fasce)} · ${esc(sp.nota)}</span>`:""}
   ${evs.map(e=>`<button class="ev ${statoEv(e)}" type="button" draggable="true" data-ev="${e.id}" title="${esc(e.ora+" "+e.titolo)}">${esc(e.ora)} ${esc(e.titolo)}</button>`).join("")}</div>`}
- const prox=S.eventi.filter(e=>e.data>=TODAY).sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora)).slice(0,8);
- return `<div class="page"><h1>Calendario</h1>
- <div class="calhd"><button class="btn ghost sm" type="button" data-cal="-1" aria-label="Mese precedente">←</button><h2>${MESI[m-1]} ${y}</h2><button class="btn ghost sm" type="button" data-cal="1" aria-label="Mese successivo">→</button><button class="btn ghost sm" type="button" data-cal="0">Oggi</button><span style="flex:1"></span><button class="btn sm" type="button" data-nuovo="${addDays(TODAY,7)}">+ Evento</button></div>
+ const prox=S.eventi.filter(e=>e.data>=TODAY).sort((a,b)=>(a.data+a.ora).localeCompare(b.data+b.ora));
+ const quando=d=>{const n=diff(TODAY,d);return n===0?"Oggi":n===1?"Domani":n===2?"Dopodomani":n<7?GIORNI[wdOf(d)]:fmtD(d)};
+ return `<div class="page"><div class="head"><h1>Calendario</h1><span class="sp"></span><button class="btn" type="button" data-nuovo="${addDays(TODAY,7)}">+ Nuovo evento</button></div>
+ <div class="evlist">${prox.map(e=>`<button class="evr" type="button" data-ev="${e.id}"><img data-evthumb="${e.id}" alt=""><span class="ei"><span class="qd ${diff(TODAY,e.data)<2?"vicino":""}">${esc(quando(e.data))}</span><b>${esc(e.titolo)}</b><span class="em">${esc(dataLunga(e.data))} · ore ${esc(e.ora)} · ${esc(e.tipo)}</span><span class="bdg ${statoEv(e)==="pub"?"sal":statoEv(e)==="mod"?"warn":""}">${ST_EV[statoEv(e)]}</span></span></button>`).join("")||'<p class="empty">Nessun evento in programma.</p>'}</div>
+ <div class="calhd" style="margin-top:40px"><button class="btn ghost sm" type="button" data-cal="-1" aria-label="Mese precedente">←</button><h2>${MESI[m-1]} ${y}</h2><button class="btn ghost sm" type="button" data-cal="1" aria-label="Mese successivo">→</button><button class="btn ghost sm" type="button" data-cal="0">Oggi</button></div>
  <div class="cal">${GG.map(g=>`<div class="wd">${g}</div>`).join("")}${cells}</div>
- <h3 style="margin-top:30px">Prossimi eventi</h3>
- <div class="prossimi">${prox.map(e=>`<button class="evc" type="button" data-ev="${e.id}"><img data-evthumb="${e.id}" alt="Grafica di ${esc(e.titolo)}"><span class="ft"><b>${esc(fmtD(e.data))}</b><span class="bdg ${statoEv(e)==="pub"?"sal":statoEv(e)==="mod"?"warn":""}">${ST_EV[statoEv(e)]}</span></span></button>`).join("")||'<p class="empty">Nessun evento in programma.</p>'}</div>
  <p style="margin-top:18px"><button class="link" type="button" data-act="reset">Ripristina i dati di esempio</button></p></div>`;
 }
 
@@ -1944,7 +1983,7 @@ async function graficaOrari(fmt){
 }
 async function fotoFile(f){const bmp=await createImageBitmap(f),sc=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement("canvas");c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);return c}
 let DL=null;if(window.claude?.use)claude.use("downloads").then(d=>DL=d).catch(()=>{});
-async function scarica(c,nome){const blob=await new Promise(r=>c.toBlob(r,"image/png"));
+async function scarica(c,nome){const blob=c instanceof Blob?c:await new Promise(r=>c.toBlob(r,"image/png"));
  if(DL){try{await DL.save({filename:nome,data:blob});toast("Immagine pronta")}catch(e){if(e.code!=="declined")toast("Download non riuscito ("+(e.code||e.message)+")")}return}
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Immagine pronta")}
 
@@ -2110,24 +2149,29 @@ async function condividiOrari(){
 }
 
 /* ---------- QR code: la mano inquadra, il menu si apre ---------- */
-function aggiornaApp(id){const a=$("#app");if(!a)return;const sc=a.scrollTop;a.innerHTML=appMenu(UI.qtav);a.scrollTop=sc;const r=a.querySelector(`[data-pv="${id}"]`);if(r){r.classList.add("nuovo");if($("#scena").classList.contains("open"))r.scrollIntoView({block:"nearest",behavior:reduceMotion()?"auto":"smooth"})}}
+function aggiornaApp(id){S.menuMod=nowTs();save()}
 function bip(){try{const A=window.AudioContext||window.webkitAudioContext;const a=new A(),o=a.createOscillator(),g=a.createGain();o.frequency.value=1320;g.gain.setValueAtTime(.08,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.18);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.2)}catch(e){}}
-function scansiona(){
- const sc=$("#scena"),mano=$("#mano"),tent=sc.querySelector(".tent"),btn=sc.querySelector(".go");if(!sc)return;
- if(UI.qstato==="open"){UI.qstato="";sc.className="scena";mano.style.removeProperty("--t");btn.textContent="Scannerizza il QR code";return}
- btn.disabled=true;const R=sc.getBoundingClientRect(),T=tent.getBoundingClientRect(),P=mano.querySelector(".phone").getBoundingClientRect();
- const dx=(T.left+T.width/2)-(P.left+P.width/2),dy=(T.top+T.height*.42)-(P.top+P.height/2);
- const fasi=reduceMotion()?[0,0,0]:[0,1200,2700];
- mano.style.setProperty("--t",`translate(${dx}px,${dy}px) rotate(-3deg)`);
- setTimeout(()=>{sc.classList.add("scan")},fasi[1]?700:0);
- setTimeout(()=>{bip();sc.classList.add("flash");setTimeout(()=>{sc.classList.remove("scan");sc.classList.add("open");const bx=(R.left+R.width/2)-(P.left+P.width/2);mano.style.setProperty("--t",`translate(${bx}px,-${Math.min(150,R.height*.24)}px) rotate(0deg)`);UI.qstato="open";btn.disabled=false;btn.textContent="Ricomincia"},reduceMotion()?0:250)},fasi[2]);
+function mandaQR(){
+ const tav=UI.qtav||"5",ov=document.createElement("div");ov.className="qov";ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");ov.setAttribute("aria-label","Menu mandato al QR code");
+ ov.innerHTML=`<div class="qhd"><span class="qst" aria-live="polite">Invio del menu al QR code…</span><button class="btn ghost sm" type="button" data-act="qclose">Chiudi</button></div>${scenaHTML(tav)}<div class="qft"><button class="btn sal" type="button" data-act="qagain" hidden>Rivedi l'animazione</button></div>`;
+ document.body.appendChild(ov);document.body.style.overflow="hidden";const q=qrCanvas(menuUrl(tav),300).toDataURL();ov.querySelector("#qrImg").src=q;ov.querySelector("#camImg").src=q;
+ S.menuPub=nowTs();save();requestAnimationFrame(()=>requestAnimationFrame(()=>scansiona(ov)));
 }
+function scansiona(ov){
+ const sc=ov.querySelector(".scena"),mano=ov.querySelector(".mano"),tent=sc.querySelector(".tent"),st=ov.querySelector(".qst"),again=ov.querySelector('[data-act="qagain"]');
+ sc.className="scena";mano.style.removeProperty("--t");again.hidden=true;st.textContent="Invio del menu al QR code…";
+ const rm=reduceMotion(),go=()=>{const R=sc.getBoundingClientRect(),T=tent.getBoundingClientRect(),P=mano.querySelector(".phone").getBoundingClientRect();
+  mano.style.setProperty("--t",`translate(${(T.left+T.width/2)-(P.left+P.width/2)}px,${(T.top+T.height*.42)-(P.top+P.height/2)}px) rotate(-3deg)`);
+  setTimeout(()=>{sc.classList.add("scan");st.textContent="Il cliente inquadra il QR del tavolo"},rm?0:700);
+  setTimeout(()=>{bip();sc.classList.add("flash");setTimeout(()=>{sc.classList.remove("scan");sc.classList.add("open");mano.style.setProperty("--t",`translate(${(R.left+R.width/2)-(P.left+P.width/2)}px,-${Math.min(170,R.height*.26)}px) rotate(0deg)`);st.textContent="Menu aggiornato sul QR code";again.hidden=false},rm?0:250)},rm?0:2700)};
+ setTimeout(go,rm?0:500);
+}
+function chiudiQR(){const o=$(".qov");if(o){o.remove();if(!$(".mockov"))document.body.style.overflow="";render()}}
 
 /* ---------- render ---------- */
 let thT=null;
 function render(){
- const v=view();$("#view").innerHTML={calendario:vCal,tavoli:vTavoli,qr:vQR,orari:vOrari,recensioni:vRec}[v]();
- if(v==="qr"){const q=qrCanvas(menuUrl(UI.qtav),300).toDataURL();$("#qrImg").src=q;$("#camImg").src=q}
+ const v=view();$("#view").innerHTML={menu:vMenu,calendario:vCal,tavoli:vTavoli,orari:vOrari,recensioni:vRec}[v]();
  document.documentElement.style.setProperty("--toph",($(".top")?.offsetHeight||64)+"px");nav();
  if(v==="calendario"){clearTimeout(thT);thT=setTimeout(async()=>{for(const im of document.querySelectorAll("[data-evthumb]")){const e=evById(im.dataset.evthumb);if(e)im.src=(await graficaEvento(e,"post")).toDataURL("image/jpeg",.7)}},60)}
  if(v==="orari")aggiornaOrari();
@@ -2145,7 +2189,6 @@ const modOr=()=>{L().mod=nowTs();save();render()};
 document.addEventListener("click",e=>{
  const t=e.target.closest("button");if(!t)return;const d=t.dataset;
  if(d.mock){mockEv(d.mock,d.evid);return}
- if(d.qtav){UI.qtav=d.qtav;UI.qstato="";render();return}
  if(d.qdel){for(const sz of S.menu){const i=sz.piatti.findIndex(p=>p.id===d.qdel);if(i>=0){const p=sz.piatti.splice(i,1)[0];save();render();toast(`Tolto: ${p.n}`,"Annulla",()=>{sz.piatti.splice(i,0,p);save();render()});break}}return}
  if(d.qadd){const sz=S.menu.find(z=>z.id===d.qadd);if(sz){const p={id:uid(),n:"",p:10,on:true};sz.piatti.push(p);save();render();document.querySelector(`[data-qn="${p.id}"]`)?.focus()}return}
  if(d.giorno){UI.giorno=d.giorno;UI.tmese=d.giorno.slice(0,7);render();return}
@@ -2179,7 +2222,10 @@ document.addEventListener("click",e=>{
   case"econdividi":return condividiEv();
   case"edel":{const ev=evById(UI.ev);if(!ev)return;const i=S.eventi.indexOf(ev);S.eventi.splice(i,1);save();UI.ev=null;$("#dlg").close();toast("Evento eliminato","Annulla",()=>{S.eventi.splice(i,0,ev);save();render()});return}
   case"mockclose":return chiudiMock();
-  case"scan":return scansiona();
+  case"mqr":return mandaQR();
+  case"qclose":return chiudiQR();
+  case"qagain":{const o=$(".qov");if(o)scansiona(o);return}
+  case"mpdf":{menuCanvas().then(c=>scarica(pdfDaCanvas(c,210,297),`Menu Caffetteria Mazzetti ${TODAY}.pdf`));return}
   case"qreset":{const keep=S.menu;S.menu=menuVero();save();render();toast("Menu del sito ripristinato","Annulla",()=>{S.menu=keep;save();render()});return}
   case"qcart":{cartoncino(UI.qtav).then(c=>scarica(c,`Caffetteria Mazzetti QR tavolo ${UI.qtav}.png`));return}
   case"tinvia":{const f=UI.form,v=disponibilita(f.data,f.ora,+f.persone||1);if(!v.ok)return;const p={id:uid(),data:f.data,ora:f.ora,nome:f.nome.trim()||"Ospite",persone:+f.persone||1,tavolo:null,tel:"",da:f.da.trim(),note:"",fonte:"Sito",stato:"richiesta",ricevuta:nowTs()};S.pren.push(p);save();UI.form={...f,nome:"",da:""};UI.giorno=p.data;render();toast(`Richiesta arrivata: ${p.nome}, ${p.persone} pers.`);return}
@@ -2204,6 +2250,7 @@ document.addEventListener("input",e=>{const t=e.target,d=t.dataset;
  if(d.s!=null&&d.k==="nota"){L().spec[+d.s].nota=t.value;L().mod=nowTs();save();aggiornaOrari()}
 });
 document.addEventListener("change",e=>{const t=e.target,d=t.dataset,Lc=L();
+ if(d.qsel){UI.qtav=t.value;return}
  if(d.qon){for(const sz of S.menu){const p=sz.piatti.find(x=>x.id===d.qon);if(p){p.on=t.checked;t.closest(".row").classList.toggle("off",!p.on);save();aggiornaApp(p.id);break}}return}
  if(d.ecan){const ev=evById(UI.ev);if(!ev)return;ev.canali=CANALI.map(c=>c[0]).filter(k=>k===d.ecan?t.checked:ev.canali.includes(k));save();return}
  if(d.ef==="data"||d.ef==="tipo")return;
@@ -2219,7 +2266,7 @@ document.addEventListener("dragend",e=>{document.querySelectorAll(".dragging,.ov
 document.addEventListener("dragover",e=>{const c=e.target.closest&&e.target.closest("[data-day]");if(!c||!drag)return;e.preventDefault();document.querySelectorAll(".over").forEach(x=>x!==c&&x.classList.remove("over"));c.classList.add("over")});
 document.addEventListener("drop",e=>{const c=e.target.closest&&e.target.closest("[data-day]");if(!c||!drag)return;e.preventDefault();const ev=evById(drag);if(!ev||ev.data===c.dataset.day)return;
  const prima=ev.data;ev.data=c.dataset.day;ev.mod=nowTs();save();render();toast(`${ev.titolo}: spostato a ${fmtD(ev.data)}`,"Annulla",()=>{ev.data=prima;save();render()})});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$(".mockov")){e.stopPropagation();chiudiMock()}},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$(".mockov")){e.stopPropagation();chiudiMock()}else if(e.key==="Escape"&&$(".qov")){e.stopPropagation();chiudiQR()}},true);
 render();
 /* cifre leggibili dentro i testi in Amatic SC: avvolge i numeri in <span class="n0"> */
 {const salta='.n0,script,style,textarea,option,select,input,svg,canvas';let lav=false;
